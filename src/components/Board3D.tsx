@@ -315,11 +315,15 @@ export const Board3D: React.FC<Board3DProps> = ({
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
+    // Allow native vertical page scroll over the hero 3D board (mouse wheel & mobile touch swipe)
+    controls.enableZoom = mode !== 'inspect';
     controls.minDistance = 7;
     controls.maxDistance = 21;
     controls.maxPolarAngle = Math.PI * 0.46;
     controls.minPolarAngle = 0.25;
     controls.target.set(0, 0.25, 0);
+    // Must be set AFTER new OrbitControls(...) because OrbitControls sets touchAction='none'
+    renderer.domElement.style.touchAction = mode === 'inspect' ? 'pan-y' : 'none';
 
     // Three-point studio lighting
     const hemi = new THREE.HemisphereLight('#F7F5EE', '#282520', 0.92);

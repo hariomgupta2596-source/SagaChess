@@ -34,7 +34,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const { settings, updateSettings, profile } = useApp();
 
   return (
-    <div className="relative min-h-screen bg-canvas text-ink">
+    <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
       <AnimatedBackground />
 
       <header className="sticky top-0 z-40 border-b border-black/35 bg-surface/95 backdrop-blur-md">
