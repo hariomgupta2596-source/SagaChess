@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #1f1d1a;
+    color: #e8e6e3;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  /* Safe-area padding helpers for notched phones / gesture nav bars */
+  header {
+    padding-top: env(safe-area-inset-top);
+  }
+  main {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #46433e #262421;
+  }
+}
+
+/* Perspective chessboard horizon plane fading into ambient dark studio */
+.horizon-board {
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.04) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 96px 96px;
+  background-position: 0 0, 0 48px, 48px -48px, -48px 0;
+  transform: perspective(680px) rotateX(68deg) scale(1.65);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 92%);
+}
+
+@keyframes ambientDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+.ambient-orb {
+  animation: ambientDrift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes moteFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: var(--mote-alpha, 0.35);
+  }
+  80% {
+    opacity: var(--mote-alpha, 0.35);
+  }
+  100% {
+    transform: translate3d(var(--dx, 24px), var(--dy, -120px), 0);
+    opacity: 0;
+  }
+}
+
+.dust-mote {
+  animation: moteFloat var(--dur, 16s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+
+@keyframes driftPiece {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--r-start, -8deg));
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--piece-opacity, 0.055);
+  }
+  85% {
+    opacity: var(--piece-opacity, 0.055);
+  }
+  100% {
+    transform: translate3d(var(--dx, 24px), var(--dy, -120px), 0) rotate(var(--r-end, 12deg));
+    opacity: 0;
+  }
+}
+
+.drift-piece {
+  animation: driftPiece var(--dur, 28s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+
+@keyframes starPop {
+  0% {
+    transform: scale(0.25) rotate(-18deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.22) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.star-pop {
+  animation: starPop 0.55s cubic-bezier(0.2, 1.4, 0.35, 1) both;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(18px, 190px, 0) rotate(420deg);
+    opacity: 0;
+  }
+}
+
+.confetti-dot {
+  animation: confettiFall 2.1s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-piece,
+  .ambient-orb,
+  .dust-mote,
+  .star-pop,
+  .confetti-dot,
+  .animate-marquee {
+    animation: none !important;
+  }
+}
+
+.chess-glyph-w {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.chess-glyph-b {
+  color: #201e1b;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.16);
+}

@@ -1,0 +1,52 @@
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { AppProvider } from './context/AppContext';
+import { initNativeShell } from './mobile/nativeBridge';
+import { LandingPage } from './pages/LandingPage';
+import { NewGamePage } from './pages/NewGamePage';
+import { PlayPage } from './pages/PlayPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
+
+const NativeShellController: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    void initNativeShell(() => {
+      if (location.pathname !== '/') {
+        navigate(-1);
+        return true;
+      }
+      return false;
+    }).then((fn) => {
+      cleanup = fn;
+    });
+    return () => {
+      cleanup?.();
+    };
+  }, [location.pathname, navigate]);
+
+  return null;
+};
+
+export const App: React.FC = () => {
+  return (
+    <AppProvider>
+      <BrowserRouter>
+        <NativeShellController />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/new-game" element={<NewGamePage />} />
+          <Route path="/play" element={<PlayPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AppProvider>
+  );
+};
+
+export default App;

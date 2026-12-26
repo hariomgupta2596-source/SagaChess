@@ -1,0 +1,55 @@
+{
+  "schema": "gamefactory3a.mechanic_contract.v1",
+  "contract_version": 2,
+  "gameplay_module": "GambitChessEngine",
+  "engine": "three_js",
+  "state": [
+    "fen",
+    "turn",
+    "moves",
+    "history",
+    "clocks",
+    "status",
+    "evaluation",
+    "capturedPieces",
+    "materialAdvantage",
+    "openingName",
+    "reviewResult",
+    "settings",
+    "profile"
+  ],
+  "events": [
+    "move_confirmed",
+    "capture_confirmed",
+    "castle_confirmed",
+    "check_confirmed",
+    "game_ended",
+    "clock_expired",
+    "hint_ready",
+    "review_ready",
+    "settings_changed",
+    "profile_updated"
+  ],
+  "commands": [
+    "makeMove",
+    "undoMove",
+    "resign",
+    "offerDraw",
+    "resetGame",
+    "requestBotMove",
+    "requestHint",
+    "analyzePosition",
+    "runGameReview",
+    "updateSettings",
+    "updateProfile"
+  ],
+  "public_api_paths": [
+    "src/engine/chessEngine.ts",
+    "src/engine/chessWorker.ts",
+    "src/engine/coachAnalyzer.ts",
+    "src/engine/openings.ts",
+    "src/engine/soundEngine.ts",
+    "src/engine/storage.ts",
+    "src/engine/types.ts"
+  ]
+}

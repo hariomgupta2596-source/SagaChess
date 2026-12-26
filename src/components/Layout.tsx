@@ -1,0 +1,115 @@
+import React from 'react';
+import { ChevronLeft, Settings, User, Volume2, VolumeX } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
+import { AnimatedBackground } from './AnimatedBackground';
+
+interface LayoutProps {
+  badge: string;
+  backTo?: string;
+  backLabel?: string;
+  rightSlot?: React.ReactNode;
+  children: React.ReactNode;
+  maxWidth?: string;
+}
+
+export const GambitLogo: React.FC<{ className?: string }> = ({ className = 'h-6 w-6' }) => (
+  <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+    <path
+      fill="#81B64C"
+      d="M23.2 25.5H9.3v-2.2l2.1-2.1c-2-1.1-2.9-3.2-2.2-5.7l1.3-4.1c-.9-.3-1.6-1-1.7-1.9.8-.4 1.7-.5 2.5-.3.8-1.8 2.4-3 4.3-3.3l-.3-2.3 2.7 2c3.2.6 5.4 3.5 5.4 6.8 0 1.6-.3 3.5-.9 5.7l-1.7 3.1 1.7 2.1v2.2z"
+    />
+    <circle cx="15.2" cy="11.2" r="1.2" fill="#16240E" />
+  </svg>
+);
+
+export const Layout: React.FC<LayoutProps> = ({
+  badge,
+  backTo,
+  backLabel = 'Back',
+  rightSlot,
+  children,
+  maxWidth = 'max-w-7xl',
+}) => {
+  const { settings, updateSettings, profile } = useApp();
+
+  return (
+    <div className="relative min-h-screen bg-canvas text-ink">
+      <AnimatedBackground />
+
+      <header className="sticky top-0 z-40 border-b border-black/35 bg-surface/95 backdrop-blur-md">
+        <div className={`mx-auto flex h-14 ${maxWidth} items-center justify-between px-4 sm:px-6`}>
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {backTo && (
+              <Link
+                to={backTo}
+                title={backLabel}
+                aria-label={backLabel}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition hover:bg-white/5 hover:text-ink"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Link>
+            )}
+            <Link to="/" className="flex items-center gap-2 transition hover:opacity-90">
+              <GambitLogo className="h-6 w-6 shrink-0" />
+              <span className="font-display text-lg font-semibold tracking-tight text-ink">
+                Gambit
+              </span>
+            </Link>
+            <span className="hidden rounded border border-white/10 bg-black/30 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-muted sm:inline-block">
+              {badge}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {rightSlot ? (
+              rightSlot
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink"
+                  title={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
+                  aria-label={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
+                >
+                  {settings.soundEnabled ? (
+                    <Volume2 className="h-4 w-4" />
+                  ) : (
+                    <VolumeX className="h-4 w-4 text-ink-muted/60" />
+                  )}
+                </button>
+                <Link
+                  to="/settings"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink"
+                  title="Settings"
+                  aria-label="Settings"
+                >
+                  <Settings className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/profile"
+                  className="flex h-8 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-xs font-medium text-ink transition hover:border-accent/40 hover:bg-white/[0.08]"
+                >
+                  <User className="h-3.5 w-3.5 text-accent" />
+                  <span className="hidden sm:inline">{profile.name}</span>
+                  <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
+                    {profile.rating}
+                  </span>
+                </Link>
+                <Link
+                  to="/new-game"
+                  className="hidden h-8 items-center rounded-lg bg-accent px-3.5 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover sm:inline-flex"
+                >
+                  Play
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="relative z-10">{children}</main>
+    </div>
+  );
+};
