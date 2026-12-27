@@ -1,15 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { isNativeApp } from './mobile/nativeBridge';
 import './index.css';
 
-// Register offline service worker on Web/PWA (skip inside native Capacitor WebView)
+// Register offline service worker on production HTTPS origins (Web PWA & Capacitor live URL)
 if (
   import.meta.env.PROD &&
-  !isNativeApp() &&
   'serviceWorker' in navigator &&
-  window.location.protocol.startsWith('http')
+  window.location.protocol.startsWith('http') &&
+  window.location.hostname !== 'localhost'
 ) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {

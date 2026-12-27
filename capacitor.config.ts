@@ -5,7 +5,10 @@ const config: CapacitorConfig = {
   appName: 'Gambit Chess',
   webDir: 'dist',
   server: {
+    url: 'https://sagachess.vercel.app',
     androidScheme: 'https',
+    cleartext: false,
+    allowNavigation: ['sagachess.vercel.app'],
   },
   plugins: {
     SplashScreen: {
