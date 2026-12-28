@@ -172,7 +172,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`animate-pop-in relative w-full max-w-md overflow-hidden rounded-3xl border bg-surface shadow-2xl ${accentBorder}`}
+        className={`animate-pop-in relative max-h-[calc(100svh-2rem)] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-3xl border bg-surface shadow-2xl ${accentBorder}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Ambient top gradient */}
@@ -209,7 +209,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="relative p-6 text-center">
+        <div className="relative p-5 text-center sm:p-6">
           {/* Crest icon */}
           <div
             className={`mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border shadow-lg ${

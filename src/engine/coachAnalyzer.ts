@@ -192,7 +192,7 @@ export function generateCoachResponse(
       bullets.push(`Key captures to calculate: \`${captures.join(', ')}\`.`);
     }
     if (best) {
-      bullets.push(`Engine's sharpest move: **${best.san}** (${formatScore(best.score, best.mateIn)}).`);
+      bullets.push(`Strongest move: **${best.san}** (${formatScore(best.score, best.mateIn)}).`);
     }
     return {
       headline: `Tactical scan for ${sideName}`,

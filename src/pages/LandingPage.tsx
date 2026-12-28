@@ -25,7 +25,7 @@ const MARQUEE_ITEMS = [
   'PLAY THE BOT',
   'PASS & PLAY',
   '3D & 2D BOARDS',
-  'ZERO CREDITS NEEDED',
+  'INSTANT PLAY',
 ];
 
 const SPOTLIGHT_ORDER: { square: string; type: PieceType; color: 'w' | 'b' }[] = [
@@ -53,22 +53,22 @@ export const LandingPage: React.FC = () => {
   return (
     <Layout badge="3D BOARD">
       {/* Hero Section */}
-      <section className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-7xl flex-col justify-center px-4 py-10 sm:px-6 lg:py-14">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+      <section className="mx-auto flex min-h-[calc(100svh-3.5rem)] w-full max-w-7xl flex-col justify-center overflow-x-clip px-4 py-8 sm:px-6 lg:py-14">
+        <div className="grid w-full items-center gap-8 lg:grid-cols-12 lg:gap-8">
           {/* Left Copy */}
-          <div className="flex flex-col items-start lg:col-span-5">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-accent">
-              <Sparkles className="h-3 w-3" />
-              Gambit · Local Optimized
+          <div className="flex min-w-0 flex-col items-start lg:col-span-5">
+            <span className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-accent sm:text-[11px]">
+              <Sparkles className="h-3 w-3 shrink-0" />
+              Gambit · Play &amp; Master
             </span>
-            <h1 className="font-display text-5xl font-semibold leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-[clamp(2.4rem,10vw,4.5rem)] font-semibold leading-[1.03] tracking-tight text-ink">
               Know every{' '}
               <span className="text-accent">piece.</span>
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg">
-              Spin the board. Tap a piece. Play a sharper Web Worker bot, review every move with engine accuracy, or ask your offline coach why — zero sign-in walls or credit limits.
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-muted sm:mt-5 sm:text-lg">
+              Spin the board. Tap a piece. Challenge a smart opponent, review every move with precision, or ask your personal coach why.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex w-full flex-wrap items-center gap-3 sm:mt-8">
               <Link
                 to="/new-game"
                 className="inline-flex h-12 items-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-accent-ink shadow-lg shadow-accent/20 transition hover:bg-accent-hover"
@@ -83,15 +83,15 @@ export const LandingPage: React.FC = () => {
                 Quick play
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-muted">
-              <span>• 3D Staunton &amp; 2D SVG boards</span>
-              <span>• Opening book + 4 bot tiers</span>
-              <span>• Local Elo &amp; game review</span>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted sm:mt-8">
+              <span>• 3D &amp; Classic 2D boards</span>
+              <span>• 4 rival levels</span>
+              <span>• Ratings &amp; move review</span>
             </div>
           </div>
 
           {/* Right 3D Interactive Board (floating directly over ambient backdrop — no card background) */}
-          <div className="relative lg:col-span-7">
+          <div className="relative min-w-0 w-full lg:col-span-7">
             <div className="relative mx-auto w-full max-w-[660px]">
               <Board3D
                 fen={HERO_FEN}
@@ -102,7 +102,7 @@ export const LandingPage: React.FC = () => {
                 alwaysPlayIntro
                 introReplayKey={introReplayKey}
                 onInspectPiece={handleInspect}
-                className="aspect-[5/4] w-full sm:aspect-[11/9]"
+                className="aspect-square w-full sm:aspect-[11/9]"
               />
 
               {/* Educational Piece Popover (shown when user taps a piece) */}
@@ -155,9 +155,9 @@ export const LandingPage: React.FC = () => {
               )}
 
               {!inspected && (
-                <div className="mt-1 flex items-center justify-center gap-2 sm:absolute sm:bottom-2 sm:left-1/2 sm:mt-0 sm:-translate-x-1/2">
-                  <span className="pointer-events-none whitespace-nowrap rounded-full border border-white/10 bg-surface/75 px-3.5 py-1.5 text-[11px] font-medium text-ink-muted backdrop-blur-sm">
-                    Drag to orbit · Tap any piece to learn its move
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:absolute sm:bottom-2 sm:left-1/2 sm:mt-0 sm:-translate-x-1/2 sm:flex-nowrap">
+                  <span className="pointer-events-none rounded-full border border-white/10 bg-surface/75 px-3 py-1.5 text-center text-[11px] font-medium text-ink-muted backdrop-blur-sm sm:whitespace-nowrap">
+                    Drag to orbit · Tap any piece
                   </span>
                   <button
                     type="button"
@@ -213,7 +213,7 @@ export const LandingPage: React.FC = () => {
               Casual · Club · Master · Grandmaster
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Alpha-beta search with tapered evaluation, quiescence tactics, and an opening book running cleanly inside a Web Worker — no UI lag.
+              Sharp, responsive opponents that match your pace — from relaxed casual games to tough grandmaster challenges.
             </p>
           </div>
 
@@ -223,7 +223,7 @@ export const LandingPage: React.FC = () => {
             </div>
             <h2 className="font-display text-2xl font-semibold text-ink">Two players</h2>
             <p className="mt-1 font-mono text-xs uppercase tracking-wider text-accent">
-              One board, one device
+              One board, together
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
               Play over-the-board Pass &amp; Play with bullet, blitz, rapid, or classic clocks, instant flip, and automatic game saving.
@@ -239,7 +239,7 @@ export const LandingPage: React.FC = () => {
               Ask why after any move
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Built-in tactical &amp; positional coach inspects hanging pieces, checks, opening plans, and engine top 3 lines — 100% free and offline.
+              Get instant guidance on threats, hanging pieces, opening plans, and your strongest next move after any turn.
             </p>
           </div>
         </div>
@@ -250,7 +250,7 @@ export const LandingPage: React.FC = () => {
             Your move.
           </h2>
           <p className="mt-3 max-w-md text-sm text-ink-muted sm:text-base">
-            Everything saves automatically in your browser. Customize board themes, pieces, audio, and time controls anytime.
+            Your games, ratings, and preferences are always saved. Customize board themes, pieces, sounds, and clocks anytime.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link

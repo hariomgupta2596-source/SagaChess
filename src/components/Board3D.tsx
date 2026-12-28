@@ -303,7 +303,12 @@ export const Board3D: React.FC<Board3DProps> = ({
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    // Update drawing buffer only (false) so CSS keeps the canvas 100% responsive across Web & APK
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.maxWidth = '100%';
+    renderer.domElement.style.display = 'block';
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -752,7 +757,7 @@ export const Board3D: React.FC<Board3DProps> = ({
         if (w > 10 && h > 10) {
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
-          renderer.setSize(w, h);
+          renderer.setSize(w, h, false);
         }
       }
     });
@@ -932,8 +937,8 @@ export const Board3D: React.FC<Board3DProps> = ({
   }, [orientation]);
 
   return (
-    <div className={`relative ${className}`}>
-      <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+    <div className={`relative min-w-0 max-w-full ${className}`}>
+      <div ref={containerRef} className="h-full w-full max-w-full cursor-grab active:cursor-grabbing" />
       {!ready && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-ink-muted">
           Setting up the board...

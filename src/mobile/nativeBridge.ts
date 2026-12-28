@@ -68,8 +68,12 @@ export async function triggerHaptic(
       return;
     }
 
-    // Best-effort browser fallback for mobile web/PWA
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    // Best-effort browser fallback for mobile web/PWA (avoid Chrome warning before user tap)
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.vibrate === 'function' &&
+      (typeof navigator.userActivation === 'undefined' || navigator.userActivation.hasBeenActive)
+    ) {
       const ms =
         kind === 'check' ? [18, 28, 18] : kind === 'capture' ? 18 : kind === 'win' ? [20, 30, 35] : 10;
       navigator.vibrate(ms);

@@ -69,16 +69,16 @@ export const NewGamePage: React.FC = () => {
 
   return (
     <Layout badge="NEW GAME" backTo="/" backLabel="Back to home">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-7">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-7">
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Setup Form */}
-          <div className="flex flex-col gap-4 lg:col-span-7">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
             <div>
               <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
                 Take a seat at the board.
               </h1>
               <p className="mt-1.5 text-sm text-ink-muted">
-                Every game runs locally with zero sign-in required and saves directly to your profile.
+                Pick your mode, rival, and clock — and jump straight into your next match.
               </p>
             </div>
 
@@ -119,7 +119,7 @@ export const NewGamePage: React.FC = () => {
                     Pass &amp; play
                   </div>
                   <p className="mt-1 text-xs text-ink-muted">
-                    Two players, one device — no rating on the line.
+                    Two players on one board — unrated.
                   </p>
                 </button>
               </div>
@@ -162,7 +162,7 @@ export const NewGamePage: React.FC = () => {
 
             {/* Time Control */}
             <div className="rounded-2xl border border-white/10 bg-surface/90 p-5">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <Clock className="h-3.5 w-3.5" />
                   Time control
@@ -245,7 +245,7 @@ export const NewGamePage: React.FC = () => {
           </div>
 
           {/* Right Live Preview */}
-          <div className="flex flex-col gap-5 lg:col-span-5">
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
             <div className="rounded-2xl border border-white/10 bg-surface/90 p-4">
               <div className="mb-3 flex items-center justify-between text-xs text-ink-muted">
                 <span>
@@ -302,7 +302,7 @@ export const NewGamePage: React.FC = () => {
               Game history
             </h2>
             <span className="font-mono text-xs text-ink-muted">
-              {history.length} saved locally
+              {history.length} saved
             </span>
           </div>
 

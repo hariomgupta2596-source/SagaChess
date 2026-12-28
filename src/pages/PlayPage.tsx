@@ -198,8 +198,8 @@ export const PlayPage: React.FC = () => {
     {
       id: 'welcome',
       role: 'coach',
-      headline: 'Personal Chess Coach (Offline)',
-      text: 'Ask me about any position — I inspect hanging pieces, forcing checks, opening theory, and top engine lines with zero API credits.',
+      headline: 'Personal Chess Coach',
+      text: 'Ask me about any position — I spot threats, hanging pieces, opening ideas, and your strongest next moves.',
     },
   ]);
 
@@ -838,9 +838,9 @@ export const PlayPage: React.FC = () => {
         </div>
       }
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-3 py-5 sm:px-6 lg:flex-row lg:items-start lg:gap-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-3 py-5 sm:px-6 lg:flex-row lg:items-start lg:gap-6">
         {/* Left: Eval Bar + Board + Player Cards */}
-        <div className="flex flex-1 flex-col items-center gap-2.5">
+        <div className="flex w-full min-w-0 flex-1 flex-col items-center gap-2.5">
           {/* Top Player Card */}
           <div className="flex w-full max-w-[620px] items-center justify-between rounded-xl border border-black/35 bg-surface/95 px-3.5 py-2">
             <div className="flex items-center gap-3 min-w-0">
@@ -906,7 +906,7 @@ export const PlayPage: React.FC = () => {
                 className="hidden sm:flex"
               />
             )}
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               {view3D ? (
                 <div className="relative aspect-square w-full overflow-hidden rounded-xl border-2 border-black/45 bg-[#23211E] shadow-2xl">
                   <Board3D
@@ -1001,7 +1001,7 @@ export const PlayPage: React.FC = () => {
         </div>
 
         {/* Right Sidebar */}
-        <aside className="flex w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-black/40 bg-surface/95 shadow-xl lg:h-[690px] lg:w-[375px]">
+        <aside className="flex w-full min-w-0 max-w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-black/40 bg-surface/95 shadow-xl lg:h-[690px] lg:w-[375px]">
           {/* Tabs + Rating */}
           <div className="flex items-center justify-between border-b border-black/35 px-2 pt-2">
             <div className="flex gap-1">
@@ -1132,7 +1132,7 @@ export const PlayPage: React.FC = () => {
                   {reviewLoading ? (
                     <div className="flex flex-col items-center gap-2 py-4 text-xs text-ink-muted">
                       <Loader2 className="h-5 w-5 animate-spin text-accent" />
-                      <span>Analyzing moves in Web Worker… {reviewProgress}%</span>
+                      <span>Analyzing your game… {reviewProgress}%</span>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                         <div
                           className="h-full bg-accent transition-all duration-150"
@@ -1180,7 +1180,7 @@ export const PlayPage: React.FC = () => {
                             </span>
                           </div>
                           <div className="mt-1.5 text-[11px] text-ink-muted">
-                            BEST MOVE (ENGINE):{' '}
+                            BEST MOVE:{' '}
                             <strong className="font-mono text-accent">
                               {activeReviewMove.bestSan}
                             </strong>{' '}
@@ -1573,12 +1573,12 @@ export const PlayPage: React.FC = () => {
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Ask your coach..."
-                  className="flex-1 rounded-xl border border-white/15 bg-canvas px-3 py-2 text-xs text-ink placeholder:text-ink-muted/60 outline-none focus:border-accent"
+                  className="min-w-0 flex-1 rounded-xl border border-white/15 bg-canvas px-3 py-2 text-xs text-ink placeholder:text-ink-muted/60 outline-none focus:border-accent"
                 />
                 <button
                   type="submit"
                   disabled={!chatInput.trim() || coachBusy}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-ink transition hover:bg-accent-hover disabled:opacity-40"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-ink transition hover:bg-accent-hover disabled:opacity-40"
                   aria-label="Send message"
                 >
                   <Send className="h-4 w-4" />

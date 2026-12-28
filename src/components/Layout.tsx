@@ -34,23 +34,23 @@ export const Layout: React.FC<LayoutProps> = ({
   const { settings, updateSettings, profile } = useApp();
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
       <AnimatedBackground />
 
-      <header className="sticky top-0 z-40 border-b border-black/35 bg-surface/95 backdrop-blur-md">
-        <div className={`mx-auto flex h-14 ${maxWidth} items-center justify-between px-4 sm:px-6`}>
-          <div className="flex items-center gap-2.5 sm:gap-3">
+      <header className="sticky top-0 z-40 w-full border-b border-black/35 bg-surface/95 backdrop-blur-md">
+        <div className={`mx-auto flex h-14 w-full ${maxWidth} items-center justify-between gap-2 px-3 sm:px-6`}>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {backTo && (
               <Link
                 to={backTo}
                 title={backLabel}
                 aria-label={backLabel}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition hover:bg-white/5 hover:text-ink"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted transition hover:bg-white/5 hover:text-ink"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Link>
             )}
-            <Link to="/" className="flex items-center gap-2 transition hover:opacity-90">
+            <Link to="/" className="flex shrink-0 items-center gap-2 transition hover:opacity-90">
               <GambitLogo className="h-6 w-6 shrink-0" />
               <span className="font-display text-lg font-semibold tracking-tight text-ink">
                 Gambit
@@ -61,7 +61,7 @@ export const Layout: React.FC<LayoutProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {rightSlot ? (
               rightSlot
             ) : (

@@ -1,7 +1,7 @@
 {
   "name": "Gambit Chess",
   "short_name": "Gambit",
-  "description": "Spin a 3D chessboard, play the bot or a friend, review every move with engine accuracy, and learn offline.",
+  "description": "Spin a 3D chessboard, challenge a smart rival or a friend, review every move, and learn from your personal coach.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

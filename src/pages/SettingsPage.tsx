@@ -54,14 +54,14 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <Layout badge="SETTINGS" backTo="/" backLabel="Back to home" maxWidth="max-w-3xl">
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
             <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               Set the board your way.
             </h1>
             <p className="mt-1.5 text-sm text-ink-muted">
-              Changes are saved automatically on this device and take effect immediately on New Game and Play.
+              Your preferences save automatically and update your board right away.
             </p>
           </div>
           {savedToast && (
@@ -223,8 +223,8 @@ export const SettingsPage: React.FC = () => {
             <p className="mb-2 text-sm font-medium text-ink">Piece style</p>
             <div className="grid grid-cols-2 rounded-xl bg-canvas p-1">
               {([
-                { id: 'neo', label: 'Neo-Staunton SVG' },
-                { id: 'unicode', label: 'Classic Unicode' },
+                { id: 'neo', label: 'Neo-Staunton' },
+                { id: 'unicode', label: 'Classic' },
               ] as { id: PieceStyleId; label: string }[]).map((p) => (
                 <button
                   key={p.id}
@@ -257,7 +257,7 @@ export const SettingsPage: React.FC = () => {
             />
             <ToggleRow
               title="Show evaluation bar"
-              description="The engine's live read on who is ahead beside the board."
+              description="Shows who has the advantage beside the board."
               checked={settings.showEvalBar}
               onChange={(v) => patch({ showEvalBar: v })}
             />
@@ -272,7 +272,7 @@ export const SettingsPage: React.FC = () => {
           <div className="divide-y divide-white/5">
             <ToggleRow
               title="Sound effects"
-              description="Procedural wooden taps, captures, checks, and end-game chimes."
+              description="Crisp wooden taps, captures, checks, and victory chimes."
               checked={settings.soundEnabled}
               onChange={(v) => patch({ soundEnabled: v })}
             />
@@ -313,14 +313,14 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                if (window.confirm('Reset all local settings, rating, and saved game history?')) {
+                if (window.confirm('Reset all settings, rating, and saved game history?')) {
                   clearAllLocalData();
                 }
               }}
               className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset local data
+              Reset saved data
             </button>
           </div>
         </section>
