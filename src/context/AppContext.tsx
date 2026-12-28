@@ -1,11 +1,13 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { AuthModal } from '../components/AuthModal';
 import { soundEngine } from '../engine/soundEngine';
 import {
+  calculateEloDelta,
   loadActiveGameConfig,
   loadGameHistory,
   loadProfile,
   loadSettings,
-  recordFinishedGame,
   resetAllData,
   saveActiveGameConfig,
   saveGameHistory,
@@ -14,16 +16,36 @@ import {
 } from '../engine/storage';
 import {
   ActiveGameConfig,
+  DEFAULT_PROFILE,
+  DEFAULT_SETTINGS,
   GameSettings,
   SavedGame,
+  STARTING_RATING,
   UserProfile,
 } from '../engine/types';
+import {
+  createLocalAvatarDataUrl,
+  deleteUserGame,
+  fetchUserGames,
+  fetchUserProfileAndSettings,
+  insertUserGame,
+  supabase,
+  uploadAvatarImage,
+  upsertUserProfile,
+} from '../lib/supabase';
 
 interface AppContextValue {
+  user: User | null;
+  authReady: boolean;
+  syncingAccount: boolean;
+  openAuthModal: (message?: string) => void;
+  closeAuthModal: () => void;
+  signOut: () => Promise<void>;
   settings: GameSettings;
   updateSettings: (patch: Partial<GameSettings>) => void;
   profile: UserProfile;
   updateProfile: (patch: Partial<UserProfile>) => void;
+  uploadAvatar: (file: File) => Promise<string>;
   history: SavedGame[];
   saveGameResult: (
     game: Omit<SavedGame, 'id' | 'ratingBefore' | 'ratingAfter' | 'ratingDelta'>
@@ -39,7 +61,22 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function makeGuestProfile(): UserProfile {
+  return {
+    ...DEFAULT_PROFILE,
+    rating: STARTING_RATING,
+    highestRating: STARTING_RATING,
+    ratingHistory: [{ date: new Date().toISOString(), rating: STARTING_RATING }],
+  };
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [syncingAccount, setSyncingAccount] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMessage, setAuthModalMessage] = useState<string | undefined>(undefined);
+
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
   const [history, setHistory] = useState<SavedGame[]>(() => loadGameHistory());
@@ -48,14 +85,140 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [reviewGameTarget, setReviewGameTarget] = useState<SavedGame | null>(null);
 
+  const userRef = useRef<User | null>(null);
+  const profileRef = useRef<UserProfile>(profile);
+  const settingsRef = useRef<GameSettings>(settings);
+  const loadedUserIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
   useEffect(() => {
     soundEngine.configure(settings.soundEnabled, settings.soundVolume);
   }, [settings.soundEnabled, settings.soundVolume]);
+
+  const hydrateFromCloud = useCallback(async (authUser: User) => {
+    if (loadedUserIdRef.current === authUser.id) return;
+    loadedUserIdRef.current = authUser.id;
+    setSyncingAccount(true);
+    try {
+      const [cloudBundle, cloudGames] = await Promise.all([
+        fetchUserProfileAndSettings(authUser.id),
+        fetchUserGames(authUser.id),
+      ]);
+
+      if (cloudBundle) {
+        setProfile(cloudBundle.profile);
+        saveProfile(cloudBundle.profile);
+        if (cloudBundle.settings) {
+          const mergedSettings = { ...DEFAULT_SETTINGS, ...settingsRef.current, ...cloudBundle.settings };
+          setSettings(mergedSettings);
+          saveSettings(mergedSettings);
+        }
+      } else {
+        // Fallback if trigger hasn't settled yet: seed profile with starting rating 700
+        const meta = authUser.user_metadata ?? {};
+        const seedName =
+          String(meta.full_name || meta.name || authUser.email?.split('@')[0] || 'Player')
+            .trim()
+            .slice(0, 24) || 'Player';
+        const seedAvatar = (meta.avatar_url || meta.picture || null) as string | null;
+        const fresh: UserProfile = {
+          ...makeGuestProfile(),
+          name: seedName,
+          avatarUrl: seedAvatar,
+        };
+        setProfile(fresh);
+        saveProfile(fresh);
+        await upsertUserProfile(authUser.id, fresh, settingsRef.current);
+      }
+
+      setHistory(cloudGames);
+      saveGameHistory(cloudGames);
+    } catch {
+      // Keep UI responsive if network briefly drops
+    } finally {
+      setSyncingAccount(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      const sessionUser = data.session?.user ?? null;
+      setUser(sessionUser);
+      setAuthReady(true);
+      if (sessionUser) {
+        void hydrateFromCloud(sessionUser);
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      const sessionUser = session?.user ?? null;
+      setUser(sessionUser);
+      setAuthReady(true);
+
+      if (sessionUser) {
+        if (event === 'SIGNED_IN' || loadedUserIdRef.current !== sessionUser.id) {
+          setAuthModalOpen(false);
+          void hydrateFromCloud(sessionUser);
+        }
+      } else {
+        loadedUserIdRef.current = null;
+        if (event === 'SIGNED_OUT') {
+          const guest = makeGuestProfile();
+          setProfile(guest);
+          setHistory([]);
+          saveProfile(guest);
+          saveGameHistory([]);
+        }
+      }
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [hydrateFromCloud]);
+
+  const openAuthModal = useCallback((message?: string) => {
+    setAuthModalMessage(message);
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut();
+    loadedUserIdRef.current = null;
+    const guest = makeGuestProfile();
+    setUser(null);
+    setProfile(guest);
+    setHistory([]);
+    saveProfile(guest);
+    saveGameHistory([]);
+  }, []);
 
   const updateSettings = useCallback((patch: Partial<GameSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
+      const currentUser = userRef.current;
+      if (currentUser) {
+        void upsertUserProfile(currentUser.id, profileRef.current, next);
+      }
       return next;
     });
   }, []);
@@ -64,9 +227,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setProfile((prev) => {
       const next = { ...prev, ...patch };
       saveProfile(next);
+      const currentUser = userRef.current;
+      if (currentUser) {
+        void upsertUserProfile(currentUser.id, next, settingsRef.current);
+      }
       return next;
     });
   }, []);
+
+  const uploadAvatar = useCallback(
+    async (file: File): Promise<string> => {
+      const currentUser = userRef.current;
+      if (currentUser) {
+        const publicUrl = await uploadAvatarImage(currentUser.id, file);
+        const nextProfile = { ...profileRef.current, avatarUrl: publicUrl };
+        setProfile(nextProfile);
+        saveProfile(nextProfile);
+        await upsertUserProfile(currentUser.id, nextProfile, settingsRef.current);
+        return publicUrl;
+      }
+      // Guest preview only (does not persist to cloud until signed in)
+      const dataUrl = await createLocalAvatarDataUrl(file);
+      const nextProfile = { ...profileRef.current, avatarUrl: dataUrl };
+      setProfile(nextProfile);
+      return dataUrl;
+    },
+    []
+  );
 
   const setActiveConfig = useCallback((config: ActiveGameConfig) => {
     setActiveConfigState(config);
@@ -75,42 +262,106 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const saveGameResult = useCallback(
     (game: Omit<SavedGame, 'id' | 'ratingBefore' | 'ratingAfter' | 'ratingDelta'>) => {
-      const { savedGame, profile: nextProfile } = recordFinishedGame(game);
+      const currentProfile = profileRef.current;
+      let delta = 0;
+      if (game.mode === 'bot' && game.opponentRating !== null) {
+        const score = game.result === 'win' ? 1 : game.result === 'draw' ? 0.5 : 0;
+        delta = calculateEloDelta(currentProfile.rating, game.opponentRating, score);
+      }
+
+      const ratingBefore = currentProfile.rating;
+      const ratingAfter = Math.max(200, ratingBefore + delta);
+      const savedGame: SavedGame = {
+        ...game,
+        id: `g_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        ratingBefore,
+        ratingAfter,
+        ratingDelta: delta,
+      };
+
+      const nextStreak = game.result === 'win' ? currentProfile.currentStreak + 1 : 0;
+      const nextProfile: UserProfile = {
+        ...currentProfile,
+        rating: ratingAfter,
+        wins: currentProfile.wins + (game.result === 'win' ? 1 : 0),
+        losses: currentProfile.losses + (game.result === 'loss' ? 1 : 0),
+        draws: currentProfile.draws + (game.result === 'draw' ? 1 : 0),
+        currentStreak: nextStreak,
+        bestStreak: Math.max(currentProfile.bestStreak, nextStreak),
+        highestRating: Math.max(currentProfile.highestRating, ratingAfter),
+        ratingHistory:
+          game.mode === 'bot'
+            ? [
+                ...currentProfile.ratingHistory.slice(-79),
+                { date: savedGame.date, rating: ratingAfter, gameId: savedGame.id },
+              ]
+            : currentProfile.ratingHistory,
+      };
+
       setProfile(nextProfile);
       setHistory((prev) => [savedGame, ...prev].slice(0, 100));
+
+      const currentUser = userRef.current;
+      if (currentUser) {
+        // Persist to database for signed-in users
+        saveProfile(nextProfile);
+        saveGameHistory([savedGame, ...history].slice(0, 100));
+        void upsertUserProfile(currentUser.id, nextProfile, settingsRef.current);
+        void insertUserGame(currentUser.id, savedGame);
+      }
+      // Note: guests see session results live, and are prompted to log in to store progress.
       return savedGame;
     },
-    []
+    [history]
   );
 
   const deleteGame = useCallback((id: string) => {
     setHistory((prev) => {
       const next = prev.filter((g) => g.id !== id);
-      saveGameHistory(next);
+      if (userRef.current) {
+        saveGameHistory(next);
+        void deleteUserGame(userRef.current.id, id);
+      }
       return next;
     });
   }, []);
 
   const reloadFromStorage = useCallback(() => {
     const s = loadSettings();
+    const p = loadProfile();
+    const h = loadGameHistory();
     setSettings(s);
-    setProfile(loadProfile());
-    setHistory(loadGameHistory());
+    setProfile(p);
+    setHistory(h);
     setActiveConfigState(loadActiveGameConfig(s));
+    if (userRef.current) {
+      void upsertUserProfile(userRef.current.id, p, s);
+    }
   }, []);
 
   const clearAllLocalData = useCallback(() => {
     resetAllData();
-    reloadFromStorage();
-  }, [reloadFromStorage]);
+    const guest = makeGuestProfile();
+    setSettings(DEFAULT_SETTINGS);
+    setProfile(guest);
+    setHistory([]);
+    setActiveConfigState(loadActiveGameConfig(DEFAULT_SETTINGS));
+  }, []);
 
   return (
     <AppContext.Provider
       value={{
+        user,
+        authReady,
+        syncingAccount,
+        openAuthModal,
+        closeAuthModal,
+        signOut,
         settings,
         updateSettings,
         profile,
         updateProfile,
+        uploadAvatar,
         history,
         saveGameResult,
         deleteGame,
@@ -123,6 +374,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }}
     >
       {children}
+      <AuthModal open={authModalOpen} onClose={closeAuthModal} contextMessage={authModalMessage} />
     </AppContext.Provider>
   );
 };

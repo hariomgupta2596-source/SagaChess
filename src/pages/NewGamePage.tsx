@@ -17,8 +17,16 @@ const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 export const NewGamePage: React.FC = () => {
   const navigate = useNavigate();
-  const { settings, updateSettings, profile, history, setActiveConfig, setReviewGameTarget } =
-    useApp();
+  const {
+    user,
+    openAuthModal,
+    settings,
+    updateSettings,
+    profile,
+    history,
+    setActiveConfig,
+    setReviewGameTarget,
+  } = useApp();
 
   const [mode, setMode] = useState<GameMode>(settings.defaultMode);
   const [strength, setStrength] = useState<BotStrength>(settings.defaultBotStrength);
@@ -80,6 +88,18 @@ export const NewGamePage: React.FC = () => {
               <p className="mt-1.5 text-sm text-ink-muted">
                 Pick your mode, rival, and clock — and jump straight into your next match.
               </p>
+              {!user && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+                  <span>Playing as guest — log in to save your rating and game history.</span>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('Log in or sign up to save your rating, games, and profile picture.')}
+                    className="shrink-0 font-semibold text-amber-100 underline underline-offset-2 hover:text-white"
+                  >
+                    Log in
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Game Mode */}

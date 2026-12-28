@@ -7,6 +7,7 @@ import {
   GameSettings,
   PASS_TIME_CONTROLS,
   SavedGame,
+  STARTING_RATING,
   UserProfile,
 } from './types';
 
@@ -53,6 +54,20 @@ export function saveSettings(settings: GameSettings) {
 
 export function loadProfile(): UserProfile {
   const stored = safeRead<Partial<UserProfile>>(KEYS.profile, {});
+  const totalGames = (stored.wins ?? 0) + (stored.losses ?? 0) + (stored.draws ?? 0);
+  // Migrate untouched legacy 1200 starter profiles to the new 700 starting rating
+  const isUntouchedLegacy =
+    totalGames === 0 && stored.rating === 1200 && (stored.highestRating ?? 1200) === 1200;
+  if (isUntouchedLegacy) {
+    return {
+      ...DEFAULT_PROFILE,
+      name: stored.name ?? DEFAULT_PROFILE.name,
+      avatarUrl: stored.avatarUrl ?? null,
+      rating: STARTING_RATING,
+      highestRating: STARTING_RATING,
+      ratingHistory: [{ date: new Date().toISOString(), rating: STARTING_RATING }],
+    };
+  }
   return {
     ...DEFAULT_PROFILE,
     ...stored,

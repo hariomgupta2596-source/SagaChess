@@ -1,8 +1,9 @@
 import React from 'react';
-import { ChevronLeft, Settings, User, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, LogIn, Settings, Volume2, VolumeX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { AnimatedBackground } from './AnimatedBackground';
+import { Avatar } from './Avatar';
 
 interface LayoutProps {
   badge: string;
@@ -31,7 +32,7 @@ export const Layout: React.FC<LayoutProps> = ({
   children,
   maxWidth = 'max-w-7xl',
 }) => {
-  const { settings, updateSettings, profile } = useApp();
+  const { settings, updateSettings, profile, user, openAuthModal } = useApp();
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
@@ -50,9 +51,9 @@ export const Layout: React.FC<LayoutProps> = ({
                 <ChevronLeft className="h-4 w-4" />
               </Link>
             )}
-            <Link to="/" className="flex shrink-0 items-center gap-2 transition hover:opacity-90">
-              <GambitLogo className="h-6 w-6 shrink-0" />
-              <span className="font-display text-lg font-semibold tracking-tight text-ink">
+            <Link to="/" className="flex shrink-0 items-center gap-1.5 transition hover:opacity-90 sm:gap-2">
+              <GambitLogo className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+              <span className="font-display text-base font-semibold tracking-tight text-ink sm:text-lg">
                 Gambit
               </span>
             </Link>
@@ -61,7 +62,7 @@ export const Layout: React.FC<LayoutProps> = ({
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {rightSlot ? (
               rightSlot
             ) : (
@@ -69,7 +70,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 <button
                   type="button"
                   onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink sm:h-8 sm:w-8"
                   title={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
                   aria-label={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
                 >
@@ -81,28 +82,66 @@ export const Layout: React.FC<LayoutProps> = ({
                 </button>
                 <Link
                   to="/settings"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink sm:h-8 sm:w-8"
                   title="Settings"
                   aria-label="Settings"
                 >
                   <Settings className="h-4 w-4" />
                 </Link>
-                <Link
-                  to="/profile"
-                  className="flex h-8 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-xs font-medium text-ink transition hover:border-accent/40 hover:bg-white/[0.08]"
-                >
-                  <User className="h-3.5 w-3.5 text-accent" />
-                  <span className="hidden sm:inline">{profile.name}</span>
-                  <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
-                    {profile.rating}
-                  </span>
-                </Link>
-                <Link
-                  to="/new-game"
-                  className="hidden h-8 items-center rounded-lg bg-accent px-3.5 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover sm:inline-flex"
-                >
-                  Play
-                </Link>
+                {user ? (
+                  <Link
+                    to="/profile"
+                    className="flex h-8 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] pl-1.5 pr-2 text-xs font-medium text-ink transition hover:border-accent/40 hover:bg-white/[0.08]"
+                  >
+                    <Avatar
+                      name={profile.name}
+                      avatarUrl={profile.avatarUrl}
+                      sizeClass="h-5 w-5"
+                      textClass="text-[11px]"
+                      roundedClass="rounded-md"
+                    />
+                    <span className="hidden max-w-[110px] truncate sm:inline">{profile.name}</span>
+                    <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
+                      {profile.rating}
+                    </span>
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      to="/profile"
+                      title="Profile"
+                      aria-label="Profile"
+                      className="flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2 text-xs font-medium text-ink transition hover:border-accent/40 hover:bg-white/[0.08]"
+                    >
+                      <Avatar
+                        name={profile.name}
+                        avatarUrl={profile.avatarUrl}
+                        sizeClass="h-5 w-5"
+                        textClass="text-[11px]"
+                        roundedClass="rounded-md"
+                      />
+                      <span className="font-mono text-[11px] font-semibold text-accent">
+                        {profile.rating}
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal()}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover sm:px-3"
+                    >
+                      <LogIn className="h-3.5 w-3.5" />
+                      <span>Log in</span>
+                    </button>
+                  </>
+                )}
+                {user && (
+                  <Link
+                    to="/new-game"
+                    className="hidden h-8 items-center rounded-lg bg-accent px-3.5 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover sm:inline-flex"
+                  >
+                    Play
+                  </Link>
+                )}
               </>
             )}
           </div>

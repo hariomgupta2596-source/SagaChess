@@ -250,7 +250,7 @@ export const LandingPage: React.FC = () => {
             Your move.
           </h2>
           <p className="mt-3 max-w-md text-sm text-ink-muted sm:text-base">
-            Your games, ratings, and preferences are always saved. Customize board themes, pieces, sounds, and clocks anytime.
+            Play instantly as a guest, or sign in free to save your rating, games, and profile picture. New players start at 700.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link

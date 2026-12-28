@@ -332,6 +332,7 @@ export interface RatingPoint {
 
 export interface UserProfile {
   name: string;
+  avatarUrl?: string | null;
   rating: number;
   wins: number;
   losses: number;
@@ -342,16 +343,19 @@ export interface UserProfile {
   ratingHistory: RatingPoint[];
 }
 
+export const STARTING_RATING = 700;
+
 export const DEFAULT_PROFILE: UserProfile = {
   name: 'Player',
-  rating: 1200,
+  avatarUrl: null,
+  rating: STARTING_RATING,
   wins: 0,
   losses: 0,
   draws: 0,
   currentStreak: 0,
   bestStreak: 0,
-  highestRating: 1200,
-  ratingHistory: [{ date: new Date().toISOString(), rating: 1200 }],
+  highestRating: STARTING_RATING,
+  ratingHistory: [{ date: new Date().toISOString(), rating: STARTING_RATING }],
 };
 
 export interface ActiveGameConfig {

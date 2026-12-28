@@ -32,6 +32,8 @@ export interface GameOverModalProps {
   reviewProgress: number;
   reviewResult: GameReviewResult | null;
   copiedPgn: boolean;
+  isGuest?: boolean;
+  onPromptLogin?: () => void;
   onClose: () => void;
   onRematch: () => void;
   onSwapSidesRematch: () => void;
@@ -94,6 +96,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   reviewProgress,
   reviewResult,
   copiedPgn,
+  isGuest = false,
+  onPromptLogin,
   onClose,
   onRematch,
   onSwapSidesRematch,
@@ -306,6 +310,19 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <p className="mt-2.5 truncate text-[11px] text-ink-muted">
             Opening: <span className="text-ink/85">{openingName}</span>
           </p>
+
+          {isGuest && onPromptLogin && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onPromptLogin();
+              }}
+              className="mt-3 w-full rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[11.5px] font-medium text-amber-200 transition hover:bg-amber-500/15"
+            >
+              Playing as guest · <span className="font-semibold text-white underline underline-offset-2">Log in to save this game &amp; rating</span>
+            </button>
+          )}
 
           {/* Primary Actions */}
           <div className="mt-5 grid grid-cols-2 gap-2.5">

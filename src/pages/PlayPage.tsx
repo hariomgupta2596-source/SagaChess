@@ -25,6 +25,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Avatar } from '../components/Avatar';
 import { Board2D } from '../components/Board2D';
 import { Board3D } from '../components/Board3D';
 import { EvalBar } from '../components/EvalBar';
@@ -139,6 +140,8 @@ function renderBold(text: string) {
 export const PlayPage: React.FC = () => {
   const navigate = useNavigate();
   const {
+    user,
+    openAuthModal,
     settings,
     updateSettings,
     profile,
@@ -844,15 +847,19 @@ export const PlayPage: React.FC = () => {
           {/* Top Player Card */}
           <div className="flex w-full max-w-[620px] items-center justify-between rounded-xl border border-black/35 bg-surface/95 px-3.5 py-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold ${
-                  topPlayer.name === 'Gambit Bot'
-                    ? 'bg-accent/20 text-accent'
-                    : 'bg-white/10 text-ink'
-                }`}
-              >
-                {topPlayer.name.slice(0, 1).toUpperCase()}
-              </div>
+              {topPlayer.name === 'Gambit Bot' ? (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/20 font-display text-sm font-bold text-accent">
+                  G
+                </div>
+              ) : (
+                <Avatar
+                  name={topPlayer.name}
+                  avatarUrl={topPlayer.name === profile.name ? profile.avatarUrl : null}
+                  sizeClass="h-9 w-9"
+                  textClass="text-lg"
+                  roundedClass="rounded-lg"
+                />
+              )}
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-semibold text-ink">{topPlayer.name}</span>
@@ -941,15 +948,19 @@ export const PlayPage: React.FC = () => {
           {/* Bottom Player Card */}
           <div className="flex w-full max-w-[620px] items-center justify-between rounded-xl border border-black/35 bg-surface/95 px-3.5 py-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold ${
-                  botPlayer.name === 'Gambit Bot'
-                    ? 'bg-accent/20 text-accent'
-                    : 'bg-white/10 text-ink'
-                }`}
-              >
-                {botPlayer.name.slice(0, 1).toUpperCase()}
-              </div>
+              {botPlayer.name === 'Gambit Bot' ? (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/20 font-display text-sm font-bold text-accent">
+                  G
+                </div>
+              ) : (
+                <Avatar
+                  name={botPlayer.name}
+                  avatarUrl={botPlayer.name === profile.name ? profile.avatarUrl : null}
+                  sizeClass="h-9 w-9"
+                  textClass="text-lg"
+                  roundedClass="rounded-lg"
+                />
+              )}
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-semibold text-ink">{botPlayer.name}</span>
@@ -1608,6 +1619,10 @@ export const PlayPage: React.FC = () => {
           reviewProgress={reviewProgress}
           reviewResult={reviewResult}
           copiedPgn={copiedPgn}
+          isGuest={!user}
+          onPromptLogin={() =>
+            openAuthModal('Log in or sign up to save this game, rating change, and history.')
+          }
           onClose={() => setShowGameOverModal(false)}
           onRematch={handleNewGame}
           onSwapSidesRematch={handleSwapSidesRematch}
