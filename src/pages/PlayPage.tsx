@@ -812,6 +812,7 @@ export const PlayPage: React.FC = () => {
       badge={badge}
       backTo="/new-game"
       backLabel="Back to game setup"
+      hideAppNav
       rightSlot={
         <div className="flex items-center gap-2">
           <span className="hidden font-mono text-xs text-ink-muted sm:inline">

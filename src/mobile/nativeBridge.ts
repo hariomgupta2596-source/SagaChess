@@ -12,6 +12,24 @@ export const isNativeApp = (): boolean => {
   }
 };
 
+export const isStandalonePWA = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  try {
+    return (
+      window.matchMedia?.('(display-mode: standalone)').matches === true ||
+      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
+    );
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * True when running inside the Android app or as an installed home-screen app.
+ * Used to present the streamlined app interface instead of the marketing website.
+ */
+export const isAppShell = (): boolean => isNativeApp() || isStandalonePWA();
+
 export async function initNativeShell(onBackNavigate?: () => boolean): Promise<() => void> {
   if (!isNativeApp()) return () => {};
 

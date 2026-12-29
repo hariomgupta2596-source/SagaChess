@@ -1,7 +1,19 @@
 import React from 'react';
-import { ChevronLeft, Flame, LogIn, Settings, Volume2, VolumeX } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import {
+  ChevronLeft,
+  Flame,
+  Home,
+  Info,
+  LogIn,
+  Settings,
+  Swords,
+  User,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { isAppShell } from '../mobile/nativeBridge';
 import { AnimatedBackground } from './AnimatedBackground';
 import { Avatar } from './Avatar';
 
@@ -12,6 +24,8 @@ interface LayoutProps {
   rightSlot?: React.ReactNode;
   children: React.ReactNode;
   maxWidth?: string;
+  hideAppNav?: boolean;
+  showWebNav?: boolean;
 }
 
 export const GambitLogo: React.FC<{ className?: string }> = ({ className = 'h-6 w-6' }) => (
@@ -31,8 +45,13 @@ export const Layout: React.FC<LayoutProps> = ({
   rightSlot,
   children,
   maxWidth = 'max-w-7xl',
+  hideAppNav = false,
+  showWebNav = false,
 }) => {
   const { settings, updateSettings, profile, user, openAuthModal, openStreakModal } = useApp();
+  const location = useLocation();
+  const appMode = isAppShell();
+  const showBottomTabs = appMode && !hideAppNav;
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
@@ -61,6 +80,27 @@ export const Layout: React.FC<LayoutProps> = ({
               {badge}
             </span>
           </div>
+
+          {/* Website section navigation (desktop web only — never shown in Android app) */}
+          {showWebNav && !appMode && (
+            <nav
+              aria-label="Site sections"
+              className="hidden items-center gap-6 text-xs font-medium text-ink-muted md:flex"
+            >
+              <a href="#features" className="transition hover:text-ink">
+                Features
+              </a>
+              <a href="#about" className="transition hover:text-ink">
+                About
+              </a>
+              <a href="#download" className="transition hover:text-accent">
+                Get App
+              </a>
+              <a href="#faq" className="transition hover:text-ink">
+                FAQ
+              </a>
+            </nav>
+          )}
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {rightSlot ? (
@@ -158,7 +198,46 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       </header>
 
-      <main className="relative z-10">{children}</main>
+      <main className={`relative z-10 ${showBottomTabs ? 'pb-24' : ''}`}>{children}</main>
+
+      {/* Native Android App / Installed App Bottom Navigation Bar */}
+      {showBottomTabs && (
+        <nav
+          aria-label="App navigation"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#1f1d1a]/95 backdrop-blur-lg"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        >
+          <div className="mx-auto grid h-16 max-w-lg grid-cols-4 items-center px-2">
+            {([
+              { to: '/', label: 'Home', icon: Home },
+              { to: '/new-game', label: 'Play', icon: Swords },
+              { to: '/profile', label: 'Profile', icon: User },
+              { to: '/about', label: 'About', icon: Info },
+            ] as const).map((tab) => {
+              const Icon = tab.icon;
+              const active = location.pathname === tab.to;
+              return (
+                <Link
+                  key={tab.to}
+                  to={tab.to}
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10.5px] font-semibold transition ${
+                    active ? 'text-accent' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                      active ? 'bg-accent/15' : 'bg-transparent'
+                    }`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span>{tab.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 };

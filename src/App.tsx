@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { StreakModal } from './components/StreakModal';
 import { AppProvider, useApp } from './context/AppContext';
 import { initNativeShell } from './mobile/nativeBridge';
+import { AboutPage } from './pages/AboutPage';
 import { LandingPage } from './pages/LandingPage';
 import { NewGamePage } from './pages/NewGamePage';
 import { PlayPage } from './pages/PlayPage';
@@ -63,6 +64,7 @@ export const App: React.FC = () => {
           <Route path="/play" element={<PlayPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
