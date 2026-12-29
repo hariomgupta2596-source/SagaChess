@@ -339,6 +339,10 @@ export interface UserProfile {
   draws: number;
   currentStreak: number;
   bestStreak: number;
+  dailyStreak: number;
+  bestDailyStreak: number;
+  lastActiveDate: string | null;
+  activeDays: string[];
   highestRating: number;
   ratingHistory: RatingPoint[];
 }
@@ -354,6 +358,10 @@ export const DEFAULT_PROFILE: UserProfile = {
   draws: 0,
   currentStreak: 0,
   bestStreak: 0,
+  dailyStreak: 1,
+  bestDailyStreak: 1,
+  lastActiveDate: null,
+  activeDays: [],
   highestRating: STARTING_RATING,
   ratingHistory: [{ date: new Date().toISOString(), rating: STARTING_RATING }],
 };

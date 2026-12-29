@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, LogIn, Settings, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, Flame, LogIn, Settings, Volume2, VolumeX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { AnimatedBackground } from './AnimatedBackground';
@@ -32,7 +32,7 @@ export const Layout: React.FC<LayoutProps> = ({
   children,
   maxWidth = 'max-w-7xl',
 }) => {
-  const { settings, updateSettings, profile, user, openAuthModal } = useApp();
+  const { settings, updateSettings, profile, user, openAuthModal, openStreakModal } = useApp();
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
@@ -69,8 +69,18 @@ export const Layout: React.FC<LayoutProps> = ({
               <>
                 <button
                   type="button"
+                  onClick={openStreakModal}
+                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2 text-xs font-bold text-red-300 transition hover:border-red-400/55 hover:bg-red-500/20 sm:h-8"
+                  title="Daily streak"
+                  aria-label={`${profile.dailyStreak ?? 1} day streak`}
+                >
+                  <Flame className="h-3.5 w-3.5 fill-red-500 text-red-400 drop-shadow-[0_0_6px_rgba(239,68,68,0.65)]" />
+                  <span className="font-mono text-[11px] tabular-nums">{profile.dailyStreak ?? 1}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink sm:h-8 sm:w-8"
+                  className="hidden h-7 w-7 items-center justify-center rounded-lg border border-transparent text-ink-muted transition hover:border-white/10 hover:bg-white/5 hover:text-ink sm:flex sm:h-8 sm:w-8"
                   title={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
                   aria-label={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
                 >

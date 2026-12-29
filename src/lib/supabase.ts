@@ -25,6 +25,42 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   },
 });
 
+export interface EnabledAuthProviders {
+  google: boolean;
+  facebook: boolean;
+  apple: boolean;
+}
+
+let cachedProviders: EnabledAuthProviders | null = null;
+
+/**
+ * Checks which social sign-in methods are currently active so we never
+ * redirect players to an "Unsupported provider" error page.
+ */
+export async function fetchEnabledAuthProviders(force = false): Promise<EnabledAuthProviders> {
+  if (cachedProviders && !force) return cachedProviders;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: SUPABASE_KEY },
+    });
+    if (!res.ok) {
+      return { google: false, facebook: false, apple: false };
+    }
+    const json = (await res.json()) as {
+      external?: Record<string, boolean>;
+    };
+    const ext = json.external ?? {};
+    cachedProviders = {
+      google: Boolean(ext.google),
+      facebook: Boolean(ext.facebook),
+      apple: Boolean(ext.apple),
+    };
+    return cachedProviders;
+  } catch {
+    return { google: false, facebook: false, apple: false };
+  }
+}
+
 interface ProfileRow {
   id: string;
   display_name: string;
@@ -36,6 +72,10 @@ interface ProfileRow {
   draws: number;
   current_streak: number;
   best_streak: number;
+  daily_streak: number | null;
+  best_daily_streak: number | null;
+  last_active_date: string | null;
+  active_days: string[] | null;
   rating_history: RatingPoint[] | null;
   settings: Partial<GameSettings> | null;
 }
@@ -77,6 +117,10 @@ function rowToProfile(row: ProfileRow): UserProfile {
     draws: row.draws ?? 0,
     currentStreak: row.current_streak ?? 0,
     bestStreak: row.best_streak ?? 0,
+    dailyStreak: row.daily_streak ?? 1,
+    bestDailyStreak: row.best_daily_streak ?? row.daily_streak ?? 1,
+    lastActiveDate: row.last_active_date ?? null,
+    activeDays: Array.isArray(row.active_days) ? row.active_days : [],
     ratingHistory: history,
   };
 }
@@ -110,7 +154,7 @@ export async function fetchUserProfileAndSettings(
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      'id, display_name, avatar_url, rating, highest_rating, wins, losses, draws, current_streak, best_streak, rating_history, settings'
+      'id, display_name, avatar_url, rating, highest_rating, wins, losses, draws, current_streak, best_streak, daily_streak, best_daily_streak, last_active_date, active_days, rating_history, settings'
     )
     .eq('id', userId)
     .maybeSingle<ProfileRow>();
@@ -138,6 +182,10 @@ export async function upsertUserProfile(
     draws: profile.draws,
     current_streak: profile.currentStreak,
     best_streak: profile.bestStreak,
+    daily_streak: profile.dailyStreak ?? 1,
+    best_daily_streak: profile.bestDailyStreak ?? profile.dailyStreak ?? 1,
+    last_active_date: profile.lastActiveDate ?? null,
+    active_days: (profile.activeDays ?? []).slice(-14),
     rating_history: profile.ratingHistory.slice(-80),
     updated_at: new Date().toISOString(),
   };

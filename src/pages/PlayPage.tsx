@@ -1619,6 +1619,7 @@ export const PlayPage: React.FC = () => {
           reviewProgress={reviewProgress}
           reviewResult={reviewResult}
           copiedPgn={copiedPgn}
+          dailyStreak={profile.dailyStreak ?? 1}
           isGuest={!user}
           onPromptLogin={() =>
             openAuthModal('Log in or sign up to save this game, rating change, and history.')

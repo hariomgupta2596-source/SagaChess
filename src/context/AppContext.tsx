@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import type { User } from '@supabase/supabase-js';
 import { AuthModal } from '../components/AuthModal';
 import { soundEngine } from '../engine/soundEngine';
+import { computeUpdatedDailyStreak } from '../engine/streak';
 import {
   calculateEloDelta,
   loadActiveGameConfig,
@@ -40,6 +41,9 @@ interface AppContextValue {
   syncingAccount: boolean;
   openAuthModal: (message?: string) => void;
   closeAuthModal: () => void;
+  streakModalOpen: boolean;
+  openStreakModal: () => void;
+  closeStreakModal: () => void;
   signOut: () => Promise<void>;
   settings: GameSettings;
   updateSettings: (patch: Partial<GameSettings>) => void;
@@ -76,6 +80,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [syncingAccount, setSyncingAccount] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMessage, setAuthModalMessage] = useState<string | undefined>(undefined);
+  const [streakModalOpen, setStreakModalOpen] = useState(false);
 
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
@@ -115,12 +120,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ]);
 
       if (cloudBundle) {
-        setProfile(cloudBundle.profile);
-        saveProfile(cloudBundle.profile);
+        const { nextProfile: streakedProfile } = computeUpdatedDailyStreak(cloudBundle.profile);
+        setProfile(streakedProfile);
+        saveProfile(streakedProfile);
+        const mergedSettings = cloudBundle.settings
+          ? { ...DEFAULT_SETTINGS, ...settingsRef.current, ...cloudBundle.settings }
+          : settingsRef.current;
         if (cloudBundle.settings) {
-          const mergedSettings = { ...DEFAULT_SETTINGS, ...settingsRef.current, ...cloudBundle.settings };
           setSettings(mergedSettings);
           saveSettings(mergedSettings);
+        }
+        // Sync updated daily streak back to Supabase if day rolled over
+        if (streakedProfile !== cloudBundle.profile) {
+          void upsertUserProfile(authUser.id, streakedProfile, mergedSettings);
         }
       } else {
         // Fallback if trigger hasn't settled yet: seed profile with starting rating 700
@@ -130,11 +142,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             .trim()
             .slice(0, 24) || 'Player';
         const seedAvatar = (meta.avatar_url || meta.picture || null) as string | null;
-        const fresh: UserProfile = {
+        const { nextProfile: fresh } = computeUpdatedDailyStreak({
           ...makeGuestProfile(),
           name: seedName,
           avatarUrl: seedAvatar,
-        };
+        });
         setProfile(fresh);
         saveProfile(fresh);
         await upsertUserProfile(authUser.id, fresh, settingsRef.current);
@@ -198,6 +210,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const closeAuthModal = useCallback(() => {
     setAuthModalOpen(false);
+  }, []);
+
+  const openStreakModal = useCallback(() => {
+    setStreakModalOpen(true);
+  }, []);
+
+  const closeStreakModal = useCallback(() => {
+    setStreakModalOpen(false);
+  }, []);
+
+  // Ensure today's daily streak is marked active on app open (for guest session too)
+  useEffect(() => {
+    setProfile((prev) => {
+      const { changed, nextProfile } = computeUpdatedDailyStreak(prev);
+      return changed ? nextProfile : prev;
+    });
   }, []);
 
   const signOut = useCallback(async () => {
@@ -280,7 +308,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
 
       const nextStreak = game.result === 'win' ? currentProfile.currentStreak + 1 : 0;
-      const nextProfile: UserProfile = {
+      const { nextProfile } = computeUpdatedDailyStreak({
         ...currentProfile,
         rating: ratingAfter,
         wins: currentProfile.wins + (game.result === 'win' ? 1 : 0),
@@ -296,7 +324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 { date: savedGame.date, rating: ratingAfter, gameId: savedGame.id },
               ]
             : currentProfile.ratingHistory,
-      };
+      });
 
       setProfile(nextProfile);
       setHistory((prev) => [savedGame, ...prev].slice(0, 100));
@@ -356,6 +384,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         syncingAccount,
         openAuthModal,
         closeAuthModal,
+        streakModalOpen,
+        openStreakModal,
+        closeStreakModal,
         signOut,
         settings,
         updateSettings,

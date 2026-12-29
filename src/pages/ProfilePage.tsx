@@ -20,6 +20,7 @@ import { AVATAR_PRESETS, Avatar } from '../components/Avatar';
 import { RatingHistoryChart } from '../components/EvalChart';
 import { Layout } from '../components/Layout';
 import { useApp } from '../context/AppContext';
+import { getLast7DaysStrip } from '../engine/streak';
 import { exportAllData, importAllData } from '../engine/storage';
 
 export const ProfilePage: React.FC = () => {
@@ -387,6 +388,55 @@ export const ProfilePage: React.FC = () => {
             {errorMsg}
           </div>
         )}
+
+        {/* Daily Flame Streak Card */}
+        <section className="mt-6 overflow-hidden rounded-2xl border border-red-500/25 bg-gradient-to-r from-[#2c1c1a]/95 via-surface/95 to-surface/95 p-5 shadow-lg shadow-red-950/20">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-red-500/40 bg-red-500/15 shadow-[0_0_20px_rgba(239,68,68,0.3)]">
+                <Flame className="h-7 w-7 fill-red-500 text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.75)]" />
+              </div>
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-red-300">
+                  Daily streak
+                </p>
+                <p className="font-display text-2xl font-semibold text-ink">
+                  {profile.dailyStreak ?? 1} {(profile.dailyStreak ?? 1) === 1 ? 'day' : 'days'} on fire
+                </p>
+                <p className="text-xs text-ink-muted">
+                  Best daily streak: <strong className="font-mono text-ink">{profile.bestDailyStreak ?? 1}</strong> · Come back tomorrow to keep it burning.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {getLast7DaysStrip(profile.activeDays).map((d) => (
+                <div key={d.key} className="flex flex-col items-center gap-1">
+                  <span
+                    className={`text-[10px] font-semibold ${
+                      d.isToday ? 'text-red-300' : 'text-ink-muted'
+                    }`}
+                  >
+                    {d.label}
+                  </span>
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border ${
+                      d.active
+                        ? 'border-red-500/60 bg-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.32)]'
+                        : 'border-white/10 bg-black/25'
+                    } ${d.isToday ? 'ring-2 ring-red-400/45' : ''}`}
+                  >
+                    <Flame
+                      className={`h-4 w-4 ${
+                        d.active ? 'fill-red-500 text-red-400' : 'text-white/15'
+                      }`}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* Stats Row */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">

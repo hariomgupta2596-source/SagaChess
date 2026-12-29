@@ -4,6 +4,7 @@ import {
   Check,
   Copy,
   Eye,
+  Flame,
   Loader2,
   Play,
   RotateCcw,
@@ -32,6 +33,7 @@ export interface GameOverModalProps {
   reviewProgress: number;
   reviewResult: GameReviewResult | null;
   copiedPgn: boolean;
+  dailyStreak?: number;
   isGuest?: boolean;
   onPromptLogin?: () => void;
   onClose: () => void;
@@ -96,6 +98,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   reviewProgress,
   reviewResult,
   copiedPgn,
+  dailyStreak,
   isGuest = false,
   onPromptLogin,
   onClose,
@@ -310,6 +313,13 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <p className="mt-2.5 truncate text-[11px] text-ink-muted">
             Opening: <span className="text-ink/85">{openingName}</span>
           </p>
+
+          {typeof dailyStreak === 'number' && dailyStreak >= 1 && (
+            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/12 px-3 py-1 text-[11px] font-semibold text-red-200">
+              <Flame className="h-3.5 w-3.5 fill-red-500 text-red-400" />
+              {dailyStreak}-day streak active
+            </div>
+          )}
 
           {isGuest && onPromptLogin && (
             <button

@@ -1,12 +1,32 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { AppProvider } from './context/AppContext';
+import { StreakModal } from './components/StreakModal';
+import { AppProvider, useApp } from './context/AppContext';
 import { initNativeShell } from './mobile/nativeBridge';
 import { LandingPage } from './pages/LandingPage';
 import { NewGamePage } from './pages/NewGamePage';
 import { PlayPage } from './pages/PlayPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
+
+const StreakModalHost: React.FC = () => {
+  const navigate = useNavigate();
+  const { streakModalOpen, closeStreakModal, profile, user, openAuthModal } = useApp();
+  return (
+    <StreakModal
+      open={streakModalOpen}
+      onClose={closeStreakModal}
+      dailyStreak={profile.dailyStreak ?? 1}
+      bestDailyStreak={profile.bestDailyStreak ?? 1}
+      activeDays={profile.activeDays ?? []}
+      isGuest={!user}
+      onPromptLogin={() =>
+        openAuthModal('Log in or sign up so your daily flame streak stays saved forever.')
+      }
+      onPlayNow={() => navigate('/play')}
+    />
+  );
+};
 
 const NativeShellController: React.FC = () => {
   const location = useLocation();
@@ -36,6 +56,7 @@ export const App: React.FC = () => {
     <AppProvider>
       <BrowserRouter>
         <NativeShellController />
+        <StreakModalHost />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/new-game" element={<NewGamePage />} />
