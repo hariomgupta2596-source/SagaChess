@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { getDisplayStreak, isFlameLitToday } from '../engine/streak';
 import { isAppShell } from '../mobile/nativeBridge';
 import { AnimatedBackground } from './AnimatedBackground';
 import { Avatar } from './Avatar';
@@ -52,6 +53,8 @@ export const Layout: React.FC<LayoutProps> = ({
   const location = useLocation();
   const appMode = isAppShell();
   const showBottomTabs = appMode && !hideAppNav;
+  const streakCount = getDisplayStreak(profile);
+  const flameLit = isFlameLitToday(profile);
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
@@ -114,12 +117,22 @@ export const Layout: React.FC<LayoutProps> = ({
                 <button
                   type="button"
                   onClick={openStreakModal}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2 text-xs font-bold text-red-300 transition hover:border-red-400/55 hover:bg-red-500/20 sm:h-8"
-                  title="Daily streak"
-                  aria-label={`${profile.dailyStreak ?? 1} day streak`}
+                  className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-xs font-bold transition sm:h-8 ${
+                    flameLit
+                      ? 'border-red-500/35 bg-red-500/12 text-red-300 hover:border-red-400/55 hover:bg-red-500/20'
+                      : 'border-white/12 bg-white/[0.04] text-ink-muted hover:border-white/25 hover:text-ink'
+                  }`}
+                  title={flameLit ? `${streakCount}-day streak lit!` : 'Play a game today to light your streak flame'}
+                  aria-label={`${streakCount} day streak${flameLit ? ', active today' : ', play to light up'}`}
                 >
-                  <Flame className="h-3.5 w-3.5 fill-red-500 text-red-400 drop-shadow-[0_0_6px_rgba(239,68,68,0.65)]" />
-                  <span className="font-mono text-[11px] tabular-nums">{profile.dailyStreak ?? 1}</span>
+                  <Flame
+                    className={`h-3.5 w-3.5 transition ${
+                      flameLit
+                        ? 'fill-red-500 text-red-400 drop-shadow-[0_0_6px_rgba(239,68,68,0.65)]'
+                        : 'fill-transparent text-ink-muted'
+                    }`}
+                  />
+                  <span className="font-mono text-[11px] tabular-nums">{streakCount}</span>
                 </button>
                 <button
                   type="button"

@@ -16,6 +16,7 @@ interface StreakModalProps {
   onClose: () => void;
   dailyStreak: number;
   bestDailyStreak: number;
+  flameLitToday: boolean;
   activeDays: string[];
   history: SavedGame[];
   remindersEnabled: boolean;
@@ -30,6 +31,7 @@ export const StreakModal: React.FC<StreakModalProps> = ({
   onClose,
   dailyStreak,
   bestDailyStreak,
+  flameLitToday,
   activeDays,
   history,
   remindersEnabled,
@@ -55,17 +57,22 @@ export const StreakModal: React.FC<StreakModalProps> = ({
   if (!open) return null;
 
   const days = getLast7DaysStrip(activeDays);
-  const playedToday = hasPlayedGameToday(history);
-  const atRisk = isStreakAtRisk(history);
+  const playedToday = flameLitToday || hasPlayedGameToday(history);
+  const atRisk = isStreakAtRisk(history) && !playedToday;
   const hoursLeft = getHoursLeftToday();
-  const streakLabel = dailyStreak === 1 ? '1-day streak' : `${dailyStreak}-day streak`;
+  const streakLabel =
+    dailyStreak === 0
+      ? 'Flame unlit'
+      : dailyStreak === 1
+        ? '1-day streak'
+        : `${dailyStreak}-day streak`;
   const motivation = playedToday
-    ? 'Great job playing today! Your red flame is safe until tomorrow.'
+    ? 'Your red flame is lit for today! Come back tomorrow and play a game to keep growing your streak.'
     : atRisk
-      ? `Only ${hoursLeft} ${hoursLeft === 1 ? 'hour' : 'hours'} left today — play one quick game before midnight so you don't lose your streak!`
-      : dailyStreak >= 7
-        ? 'A full week on fire! Play a quick match today to keep your flame burning.'
-        : 'Play one quick game each day to grow your red flame streak.';
+      ? `Only ${hoursLeft} ${hoursLeft === 1 ? 'hour' : 'hours'} left today — finish one quick game before midnight to light up your flame!`
+      : dailyStreak > 0
+        ? 'Play one game today to light up your red flame and add another day!'
+        : 'Finish your first game today to light up your red flame and start your streak.';
 
   const handleTurnOnReminder = async () => {
     const granted = await requestStreakNotificationPermission();
@@ -92,11 +99,19 @@ export const StreakModal: React.FC<StreakModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="animate-pop-in relative max-h-[calc(100svh-2rem)] w-full max-w-sm overflow-y-auto overflow-x-hidden rounded-3xl border border-red-500/30 bg-[#23201d] text-ink shadow-2xl shadow-red-950/35"
+        className={`animate-pop-in relative max-h-[calc(100svh-2rem)] w-full max-w-sm overflow-y-auto overflow-x-hidden rounded-3xl border bg-[#23201d] text-ink shadow-2xl ${
+          playedToday
+            ? 'border-red-500/35 shadow-red-950/35'
+            : 'border-white/15 shadow-black/50'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Ambient red glow header */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-red-500/20 via-red-500/5 to-transparent" />
+        {/* Ambient glow header (vibrant red only when lit today!) */}
+        <div
+          className={`pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b to-transparent ${
+            playedToday ? 'from-red-500/22 via-red-500/6' : 'from-white/6 via-transparent'
+          }`}
+        />
 
         <button
           type="button"
@@ -108,9 +123,21 @@ export const StreakModal: React.FC<StreakModalProps> = ({
         </button>
 
         <div className="relative p-6 text-center">
-          {/* Glowing Red Flame Emblem */}
-          <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-red-500/40 bg-red-500/15 shadow-[0_0_28px_rgba(239,68,68,0.35)]">
-            <Flame className="h-9 w-9 fill-red-500 text-red-400 drop-shadow-[0_0_10px_rgba(239,68,68,0.75)]" />
+          {/* Flame Emblem (glowing red when played today, dim unlit before playing) */}
+          <div
+            className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border transition ${
+              playedToday
+                ? 'border-red-500/45 bg-red-500/15 shadow-[0_0_28px_rgba(239,68,68,0.38)]'
+                : 'border-dashed border-white/20 bg-white/[0.04]'
+            }`}
+          >
+            <Flame
+              className={`h-9 w-9 transition ${
+                playedToday
+                  ? 'fill-red-500 text-red-400 drop-shadow-[0_0_10px_rgba(239,68,68,0.75)]'
+                  : 'fill-transparent text-ink-muted'
+              }`}
+            />
           </div>
 
           <h2 id="streak-modal-title" className="font-display text-3xl font-semibold tracking-tight text-ink">

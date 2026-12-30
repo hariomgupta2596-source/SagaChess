@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { StreakModal } from './components/StreakModal';
 import { AppProvider, useApp } from './context/AppContext';
+import { getDisplayStreak, isFlameLitToday } from './engine/streak';
 import { initNativeShell } from './mobile/nativeBridge';
 import { AboutPage } from './pages/AboutPage';
 import { LandingPage } from './pages/LandingPage';
@@ -26,8 +27,9 @@ const StreakModalHost: React.FC = () => {
     <StreakModal
       open={streakModalOpen}
       onClose={closeStreakModal}
-      dailyStreak={profile.dailyStreak ?? 1}
-      bestDailyStreak={profile.bestDailyStreak ?? 1}
+      dailyStreak={getDisplayStreak(profile)}
+      bestDailyStreak={profile.bestDailyStreak ?? 0}
+      flameLitToday={isFlameLitToday(profile)}
       activeDays={profile.activeDays ?? []}
       history={history}
       remindersEnabled={settings.streakRemindersEnabled}

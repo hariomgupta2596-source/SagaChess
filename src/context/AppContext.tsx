@@ -3,7 +3,11 @@ import type { User } from '@supabase/supabase-js';
 import { AuthModal } from '../components/AuthModal';
 import { NotificationPromptModal } from '../components/NotificationPromptModal';
 import { soundEngine } from '../engine/soundEngine';
-import { computeUpdatedDailyStreak } from '../engine/streak';
+import {
+  getDisplayStreak,
+  normalizeMissedStreak,
+  recordGamePlayedStreak,
+} from '../engine/streak';
 import {
   getNotificationPermissionState,
   hasPlayedGameToday,
@@ -128,9 +132,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ]);
 
       if (cloudBundle) {
-        const { nextProfile: streakedProfile } = computeUpdatedDailyStreak(cloudBundle.profile);
-        setProfile(streakedProfile);
-        saveProfile(streakedProfile);
+        const { changed, nextProfile: normalized } = normalizeMissedStreak(cloudBundle.profile);
+        setProfile(normalized);
+        saveProfile(normalized);
         const mergedSettings = cloudBundle.settings
           ? { ...DEFAULT_SETTINGS, ...settingsRef.current, ...cloudBundle.settings }
           : settingsRef.current;
@@ -138,23 +142,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setSettings(mergedSettings);
           saveSettings(mergedSettings);
         }
-        // Sync updated daily streak back to Supabase if day rolled over
-        if (streakedProfile !== cloudBundle.profile) {
-          void upsertUserProfile(authUser.id, streakedProfile, mergedSettings);
+        // Only sync back if a missed day reset the streak to 0
+        if (changed) {
+          void upsertUserProfile(authUser.id, normalized, mergedSettings);
         }
       } else {
-        // Fallback if trigger hasn't settled yet: seed profile with starting rating 700
+        // Fallback if trigger hasn't settled yet: seed profile with starting rating 700 and 0 unlit streak
         const meta = authUser.user_metadata ?? {};
         const seedName =
           String(meta.full_name || meta.name || authUser.email?.split('@')[0] || 'Player')
             .trim()
             .slice(0, 24) || 'Player';
         const seedAvatar = (meta.avatar_url || meta.picture || null) as string | null;
-        const { nextProfile: fresh } = computeUpdatedDailyStreak({
+        const fresh: UserProfile = {
           ...makeGuestProfile(),
           name: seedName,
           avatarUrl: seedAvatar,
-        });
+        };
         setProfile(fresh);
         saveProfile(fresh);
         await upsertUserProfile(authUser.id, fresh, settingsRef.current);
@@ -228,10 +232,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setStreakModalOpen(false);
   }, []);
 
-  // Ensure today's daily streak is marked active on app open (for guest session too)
+  // On app open: ONLY reset broken streaks (missed yesterday). NEVER light up or increment today's flame!
   useEffect(() => {
     setProfile((prev) => {
-      const { changed, nextProfile } = computeUpdatedDailyStreak(prev);
+      const { changed, nextProfile } = normalizeMissedStreak(prev);
       return changed ? nextProfile : prev;
     });
   }, []);
@@ -241,11 +245,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const playedToday = hasPlayedGameToday(history);
     void syncStreakReminder({
       enabled: settings.streakRemindersEnabled,
-      streak: profile.dailyStreak ?? 1,
+      streak: getDisplayStreak(profile),
       playedToday,
       requestIfDefault: false,
     });
-  }, [settings.streakRemindersEnabled, profile.dailyStreak, history]);
+  }, [settings.streakRemindersEnabled, profile, history]);
 
   // One-time notification permission prompt per user (never asks again once answered)
   useEffect(() => {
@@ -308,7 +312,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateSettings({ streakRemindersEnabled: true });
       await syncStreakReminder({
         enabled: true,
-        streak: profileRef.current.dailyStreak ?? 1,
+        streak: getDisplayStreak(profileRef.current),
         playedToday: hasPlayedGameToday(history),
         requestIfDefault: false,
       });
@@ -395,7 +399,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
 
       const nextStreak = game.result === 'win' ? currentProfile.currentStreak + 1 : 0;
-      const { nextProfile } = computeUpdatedDailyStreak({
+      const { nextProfile } = recordGamePlayedStreak({
         ...currentProfile,
         rating: ratingAfter,
         wins: currentProfile.wins + (game.result === 'win' ? 1 : 0),
@@ -495,7 +499,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       <AuthModal open={authModalOpen} onClose={closeAuthModal} contextMessage={authModalMessage} />
       <NotificationPromptModal
         open={notifPromptOpen}
-        dailyStreak={profile.dailyStreak ?? 1}
+        dailyStreak={getDisplayStreak(profile)}
         onAllow={handleAllowNotifications}
         onDismiss={markNotificationPrompted}
       />

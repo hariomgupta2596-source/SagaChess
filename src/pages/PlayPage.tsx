@@ -37,6 +37,7 @@ import { useApp } from '../context/AppContext';
 import { formatScore } from '../engine/chessEngine';
 import { generateCoachResponse } from '../engine/coachAnalyzer';
 import { detectOpening } from '../engine/openings';
+import { getDisplayStreak } from '../engine/streak';
 import { soundEngine } from '../engine/soundEngine';
 import { triggerHaptic } from '../mobile/nativeBridge';
 import {
@@ -1899,7 +1900,7 @@ export const PlayPage: React.FC = () => {
           reviewProgress={reviewProgress}
           reviewResult={reviewResult}
           copiedPgn={copiedPgn}
-          dailyStreak={profile.dailyStreak ?? 1}
+          dailyStreak={getDisplayStreak(profile)}
           isGuest={!user}
           onPromptLogin={() =>
             openAuthModal('Log in or sign up to save this game, rating change, and history.')

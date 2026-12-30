@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useApp } from '../context/AppContext';
+import { getDisplayStreak } from '../engine/streak';
 import {
   requestStreakNotificationPermission,
   syncStreakReminder,
@@ -328,7 +329,7 @@ export const SettingsPage: React.FC = () => {
                     }
                     void syncStreakReminder({
                       enabled: true,
-                      streak: profile.dailyStreak ?? 1,
+                      streak: getDisplayStreak(profile),
                       playedToday: hasPlayedGameToday(history),
                     });
                     window.setTimeout(() => setNotifNote(null), 3200);

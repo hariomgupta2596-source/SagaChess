@@ -13,6 +13,7 @@ import {
   SideChoice,
 } from '../engine/types';
 import { getHoursLeftToday, isStreakAtRisk } from '../mobile/streakNotifications';
+import { getDisplayStreak } from '../engine/streak';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 1 1';
 
@@ -86,8 +87,9 @@ export const NewGamePage: React.FC = () => {
           <div className="mb-2.5 flex items-center justify-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/12 px-3 py-1.5 text-[11px] font-medium text-red-100">
             <Flame className="h-3.5 w-3.5 shrink-0 fill-red-500 text-red-400" />
             <span>
-              Play one quick match in the next {hoursLeft}h to save your{' '}
-              <strong>{profile.dailyStreak ?? 1}-day streak</strong>!
+              {getDisplayStreak(profile) > 0
+                ? <>Play one quick match in the next {hoursLeft}h to light your flame &amp; save your <strong>{getDisplayStreak(profile)}-day streak</strong>!</>
+                : <>Play one quick match in the next {hoursLeft}h to light up your daily streak flame!</>}
             </span>
           </div>
         )}

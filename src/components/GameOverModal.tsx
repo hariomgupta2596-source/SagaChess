@@ -315,9 +315,9 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           </p>
 
           {typeof dailyStreak === 'number' && dailyStreak >= 1 && (
-            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/12 px-3 py-1 text-[11px] font-semibold text-red-200">
+            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/15 px-3 py-1 text-[11px] font-semibold text-red-200 shadow-[0_0_12px_rgba(239,68,68,0.28)]">
               <Flame className="h-3.5 w-3.5 fill-red-500 text-red-400" />
-              {dailyStreak}-day streak active
+              {dailyStreak === 1 ? 'Flame lit · 1-day streak!' : `${dailyStreak}-day streak lit!`}
             </div>
           )}
 

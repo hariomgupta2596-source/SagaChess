@@ -30,6 +30,7 @@ import {
   APP_VERSION,
 } from '../data/siteContent';
 import { PIECE_EDUCATION, PieceType } from '../engine/types';
+import { getDisplayStreak, isFlameLitToday } from '../engine/streak';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import { isAppShell } from '../mobile/nativeBridge';
 
@@ -111,14 +112,28 @@ export const LandingPage: React.FC = () => {
               </div>
             </Link>
 
-            <button
-              type="button"
-              onClick={openStreakModal}
-              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/12 px-3 py-2 text-xs font-bold text-red-200 transition active:scale-95"
-            >
-              <Flame className="h-4 w-4 fill-red-500 text-red-400" />
-              <span className="font-mono">{profile.dailyStreak ?? 1}d</span>
-            </button>
+            {(() => {
+              const streakCount = getDisplayStreak(profile);
+              const flameLit = isFlameLitToday(profile);
+              return (
+                <button
+                  type="button"
+                  onClick={openStreakModal}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition active:scale-95 ${
+                    flameLit
+                      ? 'border-red-500/40 bg-red-500/14 text-red-200'
+                      : 'border-white/15 bg-white/[0.04] text-ink-muted'
+                  }`}
+                >
+                  <Flame
+                    className={`h-4 w-4 ${
+                      flameLit ? 'fill-red-500 text-red-400' : 'fill-transparent text-ink-muted'
+                    }`}
+                  />
+                  <span className="font-mono">{streakCount}d</span>
+                </button>
+              );
+            })()}
           </div>
 
           {/* Interactive 3D Board Card */}
