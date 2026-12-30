@@ -24,7 +24,7 @@ export interface AuthModalProps {
   contextMessage?: string;
 }
 
-type ViewMode = 'providers' | 'email' | 'help' | 'terms' | 'privacy';
+type ViewMode = 'providers' | 'email' | 'verify' | 'help' | 'terms' | 'privacy';
 type EmailMode = 'signin' | 'signup' | 'forgot';
 
 function friendlyAuthError(raw: string, providerLabel?: string): string {
@@ -112,6 +112,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, contextMess
   const [success, setSuccess] = useState<string | null>(null);
   const [highlightEmail, setHighlightEmail] = useState(false);
   const [providers, setProviders] = useState<EnabledAuthProviders | null>(null);
+  const [verifyEmail, setVerifyEmail] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = window.setTimeout(() => setResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => window.clearTimeout(t);
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (open) {
@@ -213,7 +221,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, contextMess
         } else if (data.session) {
           onClose();
         } else {
-          setSuccess('Check your email to confirm your account, then log in.');
+          setVerifyEmail(cleanEmail);
+          setResendCooldown(30);
+          setSuccess(null);
+          setView('verify');
         }
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -221,7 +232,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, contextMess
           password,
         });
         if (signInError) {
-          setError(friendlyAuthError(signInError.message));
+          if (signInError.message.toLowerCase().includes('email not confirmed')) {
+            setVerifyEmail(cleanEmail);
+            setError('Please verify your email address before logging in.');
+            setView('verify');
+          } else {
+            setError(friendlyAuthError(signInError.message));
+          }
         } else {
           onClose();
         }
@@ -623,6 +640,88 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, contextMess
                     </button>
                   </>
                 )}
+              </div>
+            </div>
+          )}
+
+          {view === 'verify' && (
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/35 bg-accent/15 shadow-[0_0_24px_rgba(129,182,76,0.22)]">
+                <Mail className="h-7 w-7 text-accent" />
+              </div>
+              <h3 className="font-display text-2xl font-semibold text-ink">
+                Verify your email
+              </h3>
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+                We sent a verification link to{' '}
+                <strong className="break-all text-ink">{verifyEmail || email}</strong>.
+                Open your inbox and tap the link to activate your account and save your rating.
+              </p>
+              <p className="mt-2 text-[11.5px] text-ink-muted/80">
+                Didn&apos;t see it? Check your Spam or Promotions folder.
+              </p>
+
+              {error && (
+                <div className="mt-4 rounded-xl border border-red-400/35 bg-red-500/10 px-3.5 py-2.5 text-left text-xs text-red-200">
+                  {error}
+                </div>
+              )}
+              {success && (
+                <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-accent/35 bg-accent/12 px-3.5 py-2.5 text-xs text-[#c2ec93]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>{success}</span>
+                </div>
+              )}
+
+              <div className="mt-5 flex flex-col gap-2">
+                <button
+                  type="button"
+                  disabled={loading !== null || resendCooldown > 0}
+                  onClick={() => {
+                    void (async () => {
+                      const target = (verifyEmail || email).trim();
+                      if (!target) return;
+                      setError(null);
+                      setSuccess(null);
+                      setLoading('resend');
+                      try {
+                        const { error: resendErr } = await supabase.auth.resend({
+                          type: 'signup',
+                          email: target,
+                          options: { emailRedirectTo: window.location.origin },
+                        });
+                        if (resendErr) {
+                          setError(friendlyAuthError(resendErr.message));
+                        } else {
+                          setResendCooldown(30);
+                          setSuccess('Verification email sent again!');
+                        }
+                      } catch (err) {
+                        setError(friendlyAuthError(err instanceof Error ? err.message : ''));
+                      } finally {
+                        setLoading(null);
+                      }
+                    })();
+                  }}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-55"
+                >
+                  {loading === 'resend' && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {resendCooldown > 0
+                    ? `Resend email (${resendCooldown}s)`
+                    : 'Resend verification email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setSuccess(null);
+                    setEmailMode('signin');
+                    setView('email');
+                  }}
+                  className="flex h-10 w-full items-center justify-center rounded-xl border border-white/12 bg-canvas/60 text-xs font-medium text-ink-muted transition hover:text-ink"
+                >
+                  Back to log in
+                </button>
               </div>
             </div>
           )}

@@ -1,10 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { AuthModal } from '../components/AuthModal';
+import { NotificationPromptModal } from '../components/NotificationPromptModal';
 import { soundEngine } from '../engine/soundEngine';
 import { computeUpdatedDailyStreak } from '../engine/streak';
-import { isNativeApp } from '../mobile/nativeBridge';
-import { hasPlayedGameToday, syncStreakReminder } from '../mobile/streakNotifications';
+import {
+  getNotificationPermissionState,
+  hasPlayedGameToday,
+  requestStreakNotificationPermission,
+  syncStreakReminder,
+} from '../mobile/streakNotifications';
 import {
   calculateEloDelta,
   loadActiveGameConfig,
@@ -83,6 +88,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMessage, setAuthModalMessage] = useState<string | undefined>(undefined);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
+  const [notifPromptOpen, setNotifPromptOpen] = useState(false);
 
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
@@ -230,16 +236,84 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
-  // Schedule/reschedule end-of-day (9 PM) streak reminder whenever streak, games, or toggle changes
+  // Schedule/reschedule end-of-day (9 PM) streak reminder silently (never re-prompts OS permission)
   useEffect(() => {
     const playedToday = hasPlayedGameToday(history);
     void syncStreakReminder({
       enabled: settings.streakRemindersEnabled,
       streak: profile.dailyStreak ?? 1,
       playedToday,
-      requestIfDefault: isNativeApp() && settings.streakRemindersEnabled,
+      requestIfDefault: false,
     });
   }, [settings.streakRemindersEnabled, profile.dailyStreak, history]);
+
+  // One-time notification permission prompt per user (never asks again once answered)
+  useEffect(() => {
+    if (!authReady || syncingAccount || authModalOpen || streakModalOpen) return;
+    const key = `gambit_notif_prompted_${user?.id ?? 'guest'}`;
+    let alreadyPromptedLocal = false;
+    try {
+      alreadyPromptedLocal = localStorage.getItem(key) === '1';
+    } catch {
+      alreadyPromptedLocal = false;
+    }
+    if (alreadyPromptedLocal || (user && profile.notificationPrompted)) return;
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void getNotificationPermissionState().then((perm) => {
+        if (cancelled) return;
+        if (perm === 'default') {
+          setNotifPromptOpen(true);
+        } else {
+          // Already granted or blocked at OS/browser level — mark prompted so we never ask again
+          try {
+            localStorage.setItem(key, '1');
+          } catch {
+            // ignore
+          }
+        }
+      });
+    }, 1100);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [authReady, syncingAccount, user, profile.notificationPrompted, authModalOpen, streakModalOpen]);
+
+  const markNotificationPrompted = useCallback(() => {
+    const currentUser = userRef.current;
+    const key = `gambit_notif_prompted_${currentUser?.id ?? 'guest'}`;
+    try {
+      localStorage.setItem(key, '1');
+    } catch {
+      // ignore
+    }
+    setProfile((prev) => {
+      const next = { ...prev, notificationPrompted: true };
+      saveProfile(next);
+      if (currentUser) {
+        void upsertUserProfile(currentUser.id, next, settingsRef.current);
+      }
+      return next;
+    });
+    setNotifPromptOpen(false);
+  }, []);
+
+  const handleAllowNotifications = useCallback(async () => {
+    markNotificationPrompted();
+    const granted = await requestStreakNotificationPermission();
+    if (granted) {
+      updateSettings({ streakRemindersEnabled: true });
+      await syncStreakReminder({
+        enabled: true,
+        streak: profileRef.current.dailyStreak ?? 1,
+        playedToday: hasPlayedGameToday(history),
+        requestIfDefault: false,
+      });
+    }
+  }, [markNotificationPrompted, history]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -419,6 +493,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     >
       {children}
       <AuthModal open={authModalOpen} onClose={closeAuthModal} contextMessage={authModalMessage} />
+      <NotificationPromptModal
+        open={notifPromptOpen}
+        dailyStreak={profile.dailyStreak ?? 1}
+        onAllow={handleAllowNotifications}
+        onDismiss={markNotificationPrompted}
+      />
     </AppContext.Provider>
   );
 };

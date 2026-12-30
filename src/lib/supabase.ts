@@ -76,6 +76,7 @@ interface ProfileRow {
   best_daily_streak: number | null;
   last_active_date: string | null;
   active_days: string[] | null;
+  notification_prompted: boolean | null;
   rating_history: RatingPoint[] | null;
   settings: Partial<GameSettings> | null;
 }
@@ -121,6 +122,7 @@ function rowToProfile(row: ProfileRow): UserProfile {
     bestDailyStreak: row.best_daily_streak ?? row.daily_streak ?? 1,
     lastActiveDate: row.last_active_date ?? null,
     activeDays: Array.isArray(row.active_days) ? row.active_days : [],
+    notificationPrompted: Boolean(row.notification_prompted),
     ratingHistory: history,
   };
 }
@@ -154,7 +156,7 @@ export async function fetchUserProfileAndSettings(
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      'id, display_name, avatar_url, rating, highest_rating, wins, losses, draws, current_streak, best_streak, daily_streak, best_daily_streak, last_active_date, active_days, rating_history, settings'
+      'id, display_name, avatar_url, rating, highest_rating, wins, losses, draws, current_streak, best_streak, daily_streak, best_daily_streak, last_active_date, active_days, notification_prompted, rating_history, settings'
     )
     .eq('id', userId)
     .maybeSingle<ProfileRow>();
@@ -186,6 +188,7 @@ export async function upsertUserProfile(
     best_daily_streak: profile.bestDailyStreak ?? profile.dailyStreak ?? 1,
     last_active_date: profile.lastActiveDate ?? null,
     active_days: (profile.activeDays ?? []).slice(-14),
+    notification_prompted: Boolean(profile.notificationPrompted),
     rating_history: profile.ratingHistory.slice(-80),
     updated_at: new Date().toISOString(),
   };

@@ -345,6 +345,7 @@ export interface UserProfile {
   bestDailyStreak: number;
   lastActiveDate: string | null;
   activeDays: string[];
+  notificationPrompted?: boolean;
   highestRating: number;
   ratingHistory: RatingPoint[];
 }
@@ -364,6 +365,7 @@ export const DEFAULT_PROFILE: UserProfile = {
   bestDailyStreak: 1,
   lastActiveDate: null,
   activeDays: [],
+  notificationPrompted: false,
   highestRating: STARTING_RATING,
   ratingHistory: [{ date: new Date().toISOString(), rating: STARTING_RATING }],
 };
