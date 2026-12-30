@@ -3,6 +3,8 @@ import type { User } from '@supabase/supabase-js';
 import { AuthModal } from '../components/AuthModal';
 import { soundEngine } from '../engine/soundEngine';
 import { computeUpdatedDailyStreak } from '../engine/streak';
+import { isNativeApp } from '../mobile/nativeBridge';
+import { hasPlayedGameToday, syncStreakReminder } from '../mobile/streakNotifications';
 import {
   calculateEloDelta,
   loadActiveGameConfig,
@@ -227,6 +229,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return changed ? nextProfile : prev;
     });
   }, []);
+
+  // Schedule/reschedule end-of-day (9 PM) streak reminder whenever streak, games, or toggle changes
+  useEffect(() => {
+    const playedToday = hasPlayedGameToday(history);
+    void syncStreakReminder({
+      enabled: settings.streakRemindersEnabled,
+      streak: profile.dailyStreak ?? 1,
+      playedToday,
+      requestIfDefault: isNativeApp() && settings.streakRemindersEnabled,
+    });
+  }, [settings.streakRemindersEnabled, profile.dailyStreak, history]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();

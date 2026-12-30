@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Clock, Cpu, History, RotateCcw, Users } from 'lucide-react';
+import { ArrowRight, Clock, Cpu, Flame, History, RotateCcw, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Board2D } from '../components/Board2D';
 import { Layout } from '../components/Layout';
@@ -12,8 +12,9 @@ import {
   PASS_TIME_CONTROLS,
   SideChoice,
 } from '../engine/types';
+import { getHoursLeftToday, isStreakAtRisk } from '../mobile/streakNotifications';
 
-const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 1 1';
 
 export const NewGamePage: React.FC = () => {
   const navigate = useNavigate();
@@ -41,8 +42,10 @@ export const NewGamePage: React.FC = () => {
     [timeControls, activeTcId]
   );
 
+  const atRisk = isStreakAtRisk(history);
+  const hoursLeft = getHoursLeftToday();
+
   const handleStart = () => {
-    // Persist user choices as defaults so reloads & direct /play honor them
     updateSettings({
       defaultMode: mode,
       defaultBotStrength: strength,
@@ -77,225 +80,56 @@ export const NewGamePage: React.FC = () => {
 
   return (
     <Layout badge="NEW GAME" backTo="/" backLabel="Back to home">
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-7">
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left Setup Form */}
-          <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
-            <div>
-              <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                Take a seat at the board.
-              </h1>
-              <p className="mt-1.5 text-sm text-ink-muted">
-                Pick your mode, rival, and clock — and jump straight into your next match.
-              </p>
-              {!user && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
-                  <span>Playing as guest — log in to save your rating and game history.</span>
-                  <button
-                    type="button"
-                    onClick={() => openAuthModal('Log in or sign up to save your rating, games, and profile picture.')}
-                    className="shrink-0 font-semibold text-amber-100 underline underline-offset-2 hover:text-white"
-                  >
-                    Log in
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Game Mode */}
-            <div className="rounded-2xl border border-white/10 bg-surface/90 p-5">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Game mode
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setMode('bot')}
-                  className={`flex flex-col items-start rounded-xl border p-4 text-left transition ${
-                    mode === 'bot'
-                      ? 'border-accent/70 bg-accent/10'
-                      : 'border-white/10 bg-canvas/50 hover:border-white/25'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <Cpu className={`h-4 w-4 ${mode === 'bot' ? 'text-accent' : 'text-ink-muted'}`} />
-                    Play the bot
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    An adaptive opponent that answers every move.
-                  </p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('pass')}
-                  className={`flex flex-col items-start rounded-xl border p-4 text-left transition ${
-                    mode === 'pass'
-                      ? 'border-accent/70 bg-accent/10'
-                      : 'border-white/10 bg-canvas/50 hover:border-white/25'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <Users className={`h-4 w-4 ${mode === 'pass' ? 'text-accent' : 'text-ink-muted'}`} />
-                    Pass &amp; play
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Two players on one board — unrated.
-                  </p>
-                </button>
-              </div>
-            </div>
-
-            {/* Bot Strength */}
-            {mode === 'bot' && (
-              <div className="rounded-2xl border border-white/10 bg-surface/90 p-5">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  Bot strength
-                </p>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {(Object.keys(BOT_CONFIGS) as BotStrength[]).map((key) => {
-                    const cfg = BOT_CONFIGS[key];
-                    const selected = strength === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setStrength(key)}
-                        className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
-                          selected
-                            ? 'border-accent/70 bg-accent/10'
-                            : 'border-white/10 bg-canvas/50 hover:border-white/25'
-                        }`}
-                      >
-                        <span className="text-sm font-semibold text-ink">{cfg.name}</span>
-                        <span className="font-mono text-[11px] font-semibold text-accent">
-                          {cfg.rating}
-                        </span>
-                        <span className="mt-1 text-[11px] leading-tight text-ink-muted">
-                          {cfg.tagline}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Time Control */}
-            <div className="rounded-2xl border border-white/10 bg-surface/90 p-5">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  <Clock className="h-3.5 w-3.5" />
-                  Time control
-                </p>
-                <span className="text-xs text-ink-muted">{selectedTc.description}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {timeControls.map((tc) => {
-                  const selected = tc.id === activeTcId;
-                  return (
-                    <button
-                      key={tc.id}
-                      type="button"
-                      onClick={() => (mode === 'bot' ? setBotTcId(tc.id) : setPassTcId(tc.id))}
-                      className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                        selected
-                          ? 'border-accent/70 bg-accent/15 text-accent'
-                          : 'border-white/10 bg-canvas/50 text-ink-muted hover:border-white/25 hover:text-ink'
-                      }`}
-                    >
-                      {tc.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Side */}
-            {mode === 'bot' ? (
-              <div className="rounded-2xl border border-white/10 bg-surface/90 p-5">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  Your side
-                </p>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {([
-                    { id: 'white', label: 'White', sub: 'Moves first' },
-                    { id: 'random', label: 'Random', sub: 'Coin flip' },
-                    { id: 'black', label: 'Black', sub: 'Answers second' },
-                  ] as const).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setSide(opt.id)}
-                      className={`flex flex-col items-center rounded-xl border py-3 px-2 transition ${
-                        side === opt.id
-                          ? 'border-accent/70 bg-accent/10 text-ink'
-                          : 'border-white/10 bg-canvas/50 text-ink-muted hover:border-white/25 hover:text-ink'
-                      }`}
-                    >
-                      <span className="text-lg">
-                        {opt.id === 'white' ? '♔' : opt.id === 'black' ? '♚' : '◩'}
-                      </span>
-                      <span className="text-sm font-semibold">{opt.label}</span>
-                      <span className="text-[11px] text-ink-muted">{opt.sub}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-white/10 bg-surface/90 p-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  Players
-                </p>
-                <div className="flex items-center justify-between text-sm">
-                  <span>♔ Player 1 · <strong>White</strong></span>
-                  <span className="text-ink-muted">vs</span>
-                  <span>♚ Player 2 · <strong>Black</strong></span>
-                </div>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleStart}
-              className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-base font-semibold text-accent-ink shadow-lg shadow-accent/20 transition hover:bg-accent-hover"
-            >
-              Play now
-              <ArrowRight className="h-4 w-4" />
-            </button>
+      <div className="mx-auto w-full max-w-6xl px-3 py-3 sm:px-6 sm:py-5 lg:py-7">
+        {/* Optional compact streak-ending reminder strip in final hours of the day */}
+        {atRisk && (
+          <div className="mb-2.5 flex items-center justify-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/12 px-3 py-1.5 text-[11px] font-medium text-red-100">
+            <Flame className="h-3.5 w-3.5 shrink-0 fill-red-500 text-red-400" />
+            <span>
+              Play one quick match in the next {hoursLeft}h to save your{' '}
+              <strong>{profile.dailyStreak ?? 1}-day streak</strong>!
+            </span>
           </div>
+        )}
 
-          {/* Right Live Preview */}
-          <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
-            <div className="rounded-2xl border border-white/10 bg-surface/90 p-4">
-              <div className="mb-3 flex items-center justify-between text-xs text-ink-muted">
-                <span>
+        {/* Board at TOP on mobile (order-1), right column on desktop (lg:order-2) */}
+        <div className="grid gap-3 lg:grid-cols-12 lg:items-start lg:gap-6">
+          {/* Board Preview */}
+          <div className="order-1 flex min-w-0 flex-col items-center lg:order-2 lg:col-span-5">
+            <div className="w-full rounded-2xl border border-white/10 bg-surface/90 p-2.5 sm:p-4">
+              <div className="mb-2 flex items-center justify-between gap-2 px-0.5 text-[11px] text-ink-muted">
+                <span className="truncate font-medium text-ink/90">
                   {mode === 'bot'
                     ? `Gambit Bot · ${BOT_CONFIGS[strength].name} (${BOT_CONFIGS[strength].rating})`
                     : 'Player 2 · Black'}
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-wider">
+                <span className="shrink-0 rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
                   {selectedTc.shortLabel}
                 </span>
               </div>
-              <Board2D
-                fen={START_FEN}
-                orientation={previewOrientation}
-                themeId={settings.boardTheme}
-                pieceStyle={settings.pieceStyle}
-                showCoordinates={settings.showCoordinates}
-                interactive={false}
-              />
-              <div className="mt-3 flex items-center justify-between text-xs text-ink-muted">
+
+              {/* Compact centered square board on mobile so options + Play now fit above the fold */}
+              <div className="mx-auto w-full max-w-[232px] sm:max-w-[270px] lg:max-w-none">
+                <Board2D
+                  fen={START_FEN}
+                  orientation={previewOrientation}
+                  themeId={settings.boardTheme}
+                  pieceStyle={settings.pieceStyle}
+                  showCoordinates={settings.showCoordinates}
+                  interactive={false}
+                />
+              </div>
+
+              <div className="mt-2 hidden items-center justify-between text-xs text-ink-muted lg:flex">
                 <span>
                   {profile.name} · <strong className="text-accent">{profile.rating}</strong>
                 </span>
-                <span className="capitalize">
-                  {previewOrientation === 'black' ? 'Black' : 'White'} bottom
-                </span>
+                <span>{previewOrientation === 'black' ? 'Black' : 'White'} bottom</span>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-surface/90 p-5">
+            {/* Desktop profile summary card */}
+            <div className="mt-4 hidden w-full rounded-2xl border border-white/10 bg-surface/90 p-4 lg:block">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-display text-lg font-semibold text-ink">{profile.name}</p>
@@ -312,10 +146,175 @@ export const NewGamePage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Compressed Setup Options (BELOW board on mobile, LEFT on desktop) */}
+          <div className="order-2 flex min-w-0 flex-col gap-2.5 lg:order-1 lg:col-span-7 lg:gap-3.5">
+            {/* Title shown on desktop only so mobile stays ultra-compact above the fold */}
+            <div className="hidden lg:block">
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                Take a seat at the board.
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">
+                Pick your mode, rival, and clock — and jump straight into your next match.
+              </p>
+            </div>
+
+            {/* Game Mode — Compact segmented bar */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-surface/90 p-1">
+              <button
+                type="button"
+                onClick={() => setMode('bot')}
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition sm:h-10 sm:text-sm ${
+                  mode === 'bot'
+                    ? 'bg-accent text-accent-ink shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                <Cpu className="h-3.5 w-3.5" />
+                Play the bot
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('pass')}
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition sm:h-10 sm:text-sm ${
+                  mode === 'pass'
+                    ? 'bg-accent text-accent-ink shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                <Users className="h-3.5 w-3.5" />
+                Pass &amp; play
+              </button>
+            </div>
+
+            {/* Bot Strength — Compact 4-column pill row */}
+            {mode === 'bot' && (
+              <div className="rounded-xl border border-white/10 bg-surface/90 p-2 sm:p-3">
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(Object.keys(BOT_CONFIGS) as BotStrength[]).map((key) => {
+                    const cfg = BOT_CONFIGS[key];
+                    const selected = strength === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setStrength(key)}
+                        className={`flex flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center transition sm:py-2 ${
+                          selected
+                            ? 'border-accent/80 bg-accent/15 text-ink'
+                            : 'border-white/10 bg-canvas/50 text-ink-muted hover:border-white/25 hover:text-ink'
+                        }`}
+                      >
+                        <span className="text-[11.5px] font-semibold leading-tight sm:text-xs">
+                          {key === 'grandmaster' ? (
+                            <>
+                              <span className="sm:hidden">GM</span>
+                              <span className="hidden sm:inline">{cfg.name}</span>
+                            </>
+                          ) : (
+                            cfg.name
+                          )}
+                        </span>
+                        <span className="font-mono text-[10px] font-semibold text-accent">
+                          {cfg.rating}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Time Control — Single-line scrollable row on mobile, wrapped on desktop */}
+            <div className="rounded-xl border border-white/10 bg-surface/90 px-2.5 py-2 sm:p-3">
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-ink-muted">
+                <span className="flex items-center gap-1 font-semibold uppercase tracking-wider">
+                  <Clock className="h-3 w-3" />
+                  Clock
+                </span>
+                <span className="truncate">{selectedTc.description}</span>
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible">
+                {timeControls.map((tc) => {
+                  const selected = tc.id === activeTcId;
+                  return (
+                    <button
+                      key={tc.id}
+                      type="button"
+                      onClick={() => (mode === 'bot' ? setBotTcId(tc.id) : setPassTcId(tc.id))}
+                      className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold whitespace-nowrap transition ${
+                        selected
+                          ? 'border-accent/70 bg-accent/15 text-accent'
+                          : 'border-white/10 bg-canvas/50 text-ink-muted hover:border-white/25 hover:text-ink'
+                      }`}
+                    >
+                      {tc.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Side — Compact 3-column chips */}
+            {mode === 'bot' ? (
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-white/10 bg-surface/90 p-2 sm:p-2.5">
+                {([
+                  { id: 'white', label: 'White', icon: '♔' },
+                  { id: 'random', label: 'Random', icon: '◩' },
+                  { id: 'black', label: 'Black', icon: '♚' },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSide(opt.id)}
+                    className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border text-xs font-semibold transition sm:h-10 ${
+                      side === opt.id
+                        ? 'border-accent/80 bg-accent/15 text-ink'
+                        : 'border-white/10 bg-canvas/50 text-ink-muted hover:border-white/25 hover:text-ink'
+                    }`}
+                  >
+                    <span className="text-sm">{opt.icon}</span>
+                    <span>{opt.label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex h-11 items-center justify-between rounded-xl border border-white/10 bg-surface/90 px-4 text-xs">
+                <span>♔ Player 1 · <strong>White</strong></span>
+                <span className="text-ink-muted">vs</span>
+                <span>♚ Player 2 · <strong>Black</strong></span>
+              </div>
+            )}
+
+            {/* Primary Play Now CTA — right on the first screen without scrolling! */}
+            <button
+              type="button"
+              onClick={handleStart}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-accent-ink shadow-lg shadow-accent/25 transition hover:bg-accent-hover active:scale-[0.99] sm:text-base"
+            >
+              Play now
+              <ArrowRight className="h-4 w-4" />
+            </button>
+
+            {!user && (
+              <p className="text-center text-[11px] text-ink-muted">
+                Playing as guest ·{' '}
+                <button
+                  type="button"
+                  onClick={() =>
+                    openAuthModal('Log in or sign up to save your rating, games, and daily streak.')
+                  }
+                  className="font-semibold text-accent hover:underline"
+                >
+                  Log in to save progress
+                </button>
+              </p>
+            )}
+          </div>
         </div>
 
-        {/* Local Game History */}
-        <section className="mt-10 rounded-2xl border border-white/10 bg-surface/90 p-6">
+        {/* Game History (below the fold) */}
+        <section className="mt-8 rounded-2xl border border-white/10 bg-surface/90 p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
               <History className="h-5 w-5 text-accent" />

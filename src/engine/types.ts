@@ -234,6 +234,7 @@ export interface GameSettings {
   soundEnabled: boolean;
   soundVolume: number; // 0..1
   reducedMotion: boolean;
+  streakRemindersEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -252,6 +253,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   soundEnabled: true,
   soundVolume: 0.7,
   reducedMotion: false,
+  streakRemindersEnabled: true,
 };
 
 export type MoveQuality =

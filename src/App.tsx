@@ -12,7 +12,16 @@ import { SettingsPage } from './pages/SettingsPage';
 
 const StreakModalHost: React.FC = () => {
   const navigate = useNavigate();
-  const { streakModalOpen, closeStreakModal, profile, user, openAuthModal } = useApp();
+  const {
+    streakModalOpen,
+    closeStreakModal,
+    profile,
+    history,
+    settings,
+    updateSettings,
+    user,
+    openAuthModal,
+  } = useApp();
   return (
     <StreakModal
       open={streakModalOpen}
@@ -20,11 +29,14 @@ const StreakModalHost: React.FC = () => {
       dailyStreak={profile.dailyStreak ?? 1}
       bestDailyStreak={profile.bestDailyStreak ?? 1}
       activeDays={profile.activeDays ?? []}
+      history={history}
+      remindersEnabled={settings.streakRemindersEnabled}
+      onEnableReminders={() => updateSettings({ streakRemindersEnabled: true })}
       isGuest={!user}
       onPromptLogin={() =>
         openAuthModal('Log in or sign up so your daily flame streak stays saved forever.')
       }
-      onPlayNow={() => navigate('/play')}
+      onPlayNow={() => navigate('/new-game')}
     />
   );
 };

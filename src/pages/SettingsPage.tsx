@@ -3,6 +3,11 @@ import { Check, RotateCcw } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useApp } from '../context/AppContext';
 import {
+  requestStreakNotificationPermission,
+  syncStreakReminder,
+  hasPlayedGameToday,
+} from '../mobile/streakNotifications';
+import {
   BOARD_THEMES,
   BOT_CONFIGS,
   BOT_TIME_CONTROLS,
@@ -43,8 +48,9 @@ const ToggleRow: React.FC<{
 );
 
 export const SettingsPage: React.FC = () => {
-  const { settings, updateSettings, clearAllLocalData } = useApp();
+  const { settings, updateSettings, profile, history, clearAllLocalData } = useApp();
   const [savedToast, setSavedToast] = useState(false);
+  const [notifNote, setNotifNote] = useState<string | null>(null);
 
   const patch = (next: Parameters<typeof updateSettings>[0]) => {
     updateSettings(next);
@@ -307,6 +313,33 @@ export const SettingsPage: React.FC = () => {
               checked={settings.reducedMotion}
               onChange={(v) => patch({ reducedMotion: v })}
             />
+            <ToggleRow
+              title="Daily streak reminders"
+              description="Reminds you at 9:00 PM if you haven't played yet today."
+              checked={settings.streakRemindersEnabled}
+              onChange={(v) => {
+                void (async () => {
+                  if (v) {
+                    const granted = await requestStreakNotificationPermission();
+                    if (!granted) {
+                      setNotifNote('Notifications are blocked on this device. Enable them in app or browser settings.');
+                    } else {
+                      setNotifNote('Daily 9:00 PM reminder turned on!');
+                    }
+                    void syncStreakReminder({
+                      enabled: true,
+                      streak: profile.dailyStreak ?? 1,
+                      playedToday: hasPlayedGameToday(history),
+                    });
+                    window.setTimeout(() => setNotifNote(null), 3200);
+                  }
+                  patch({ streakRemindersEnabled: v });
+                })();
+              }}
+            />
+            {notifNote && (
+              <p className="pb-2 text-xs text-accent">{notifNote}</p>
+            )}
           </div>
 
           <div className="mt-5 border-t border-white/5 pt-4">

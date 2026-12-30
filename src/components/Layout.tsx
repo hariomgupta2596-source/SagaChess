@@ -72,7 +72,11 @@ export const Layout: React.FC<LayoutProps> = ({
             )}
             <Link to="/" className="flex shrink-0 items-center gap-1.5 transition hover:opacity-90 sm:gap-2">
               <GambitLogo className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
-              <span className="font-display text-base font-semibold tracking-tight text-ink sm:text-lg">
+              <span
+                className={`font-display text-base font-semibold tracking-tight text-ink sm:text-lg ${
+                  backTo ? 'hidden min-[400px]:inline' : ''
+                }`}
+              >
                 Gambit
               </span>
             </Link>
