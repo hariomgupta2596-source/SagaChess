@@ -58,7 +58,7 @@ export const Layout: React.FC<LayoutProps> = ({
       <AnimatedBackground />
 
       <header className="sticky top-0 z-40 w-full border-b border-black/35 bg-surface/95 backdrop-blur-md">
-        <div className={`mx-auto flex h-14 w-full ${maxWidth} items-center justify-between gap-2 px-3 sm:px-6`}>
+        <div className={`app-header-inner mx-auto flex h-14 w-full ${maxWidth} items-center justify-between gap-2 px-3 sm:px-6`}>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {backTo && (
               <Link
@@ -202,7 +202,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       </header>
 
-      <main className={`relative z-10 ${showBottomTabs ? 'pb-24' : ''}`}>{children}</main>
+      <main className={`relative z-10 ${showBottomTabs ? 'app-main-with-tabs pb-24' : ''}`}>{children}</main>
 
       {/* Native Android App / Installed App Bottom Navigation Bar */}
       {showBottomTabs && (
@@ -211,7 +211,7 @@ export const Layout: React.FC<LayoutProps> = ({
           className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#1f1d1a]/95 backdrop-blur-lg"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <div className="mx-auto grid h-16 max-w-lg grid-cols-4 items-center px-2">
+          <div className="app-bottom-nav-inner mx-auto grid h-16 max-w-lg grid-cols-4 items-center px-2">
             {([
               { to: '/', label: 'Home', icon: Home },
               { to: '/new-game', label: 'Play', icon: Swords },
@@ -224,18 +224,18 @@ export const Layout: React.FC<LayoutProps> = ({
                 <Link
                   key={tab.to}
                   to={tab.to}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10.5px] font-semibold transition ${
+                  className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10.5px] font-semibold transition ${
                     active ? 'text-accent' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                    className={`flex h-6 w-10 items-center justify-center rounded-full transition sm:h-7 sm:w-11 ${
                       active ? 'bg-accent/15' : 'bg-transparent'
                     }`}
                   >
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
-                  <span>{tab.label}</span>
+                  <span className="app-bottom-nav-label">{tab.label}</span>
                 </Link>
               );
             })}

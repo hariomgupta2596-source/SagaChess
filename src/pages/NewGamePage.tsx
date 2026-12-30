@@ -92,10 +92,10 @@ export const NewGamePage: React.FC = () => {
           </div>
         )}
 
-        {/* Board at TOP on mobile (order-1), right column on desktop (lg:order-2) */}
-        <div className="grid gap-3 lg:grid-cols-12 lg:items-start lg:gap-6">
+        {/* Board at TOP on mobile (order-1), right column on desktop (lg:order-2), left in landscape */}
+        <div className="setup-grid grid gap-3 lg:grid-cols-12 lg:items-start lg:gap-6">
           {/* Board Preview */}
-          <div className="order-1 flex min-w-0 flex-col items-center lg:order-2 lg:col-span-5">
+          <div className="setup-board-col order-1 flex min-w-0 flex-col items-center lg:order-2 lg:col-span-5">
             <div className="w-full rounded-2xl border border-white/10 bg-surface/90 p-2.5 sm:p-4">
               <div className="mb-2 flex items-center justify-between gap-2 px-0.5 text-[11px] text-ink-muted">
                 <span className="truncate font-medium text-ink/90">
@@ -109,7 +109,7 @@ export const NewGamePage: React.FC = () => {
               </div>
 
               {/* Compact centered square board on mobile so options + Play now fit above the fold */}
-              <div className="mx-auto w-full max-w-[232px] sm:max-w-[270px] lg:max-w-none">
+              <div className="setup-board-inner mx-auto w-full max-w-[232px] sm:max-w-[270px] lg:max-w-none">
                 <Board2D
                   fen={START_FEN}
                   orientation={previewOrientation}
@@ -129,7 +129,7 @@ export const NewGamePage: React.FC = () => {
             </div>
 
             {/* Desktop profile summary card */}
-            <div className="mt-4 hidden w-full rounded-2xl border border-white/10 bg-surface/90 p-4 lg:block">
+            <div className="setup-desktop-profile mt-4 hidden w-full rounded-2xl border border-white/10 bg-surface/90 p-4 lg:block">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-display text-lg font-semibold text-ink">{profile.name}</p>
@@ -147,10 +147,10 @@ export const NewGamePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Compressed Setup Options (BELOW board on mobile, LEFT on desktop) */}
-          <div className="order-2 flex min-w-0 flex-col gap-2.5 lg:order-1 lg:col-span-7 lg:gap-3.5">
+          {/* Compressed Setup Options (BELOW board on mobile, LEFT on desktop, RIGHT in landscape) */}
+          <div className="setup-options-col order-2 flex min-w-0 flex-col gap-2.5 lg:order-1 lg:col-span-7 lg:gap-3.5">
             {/* Title shown on desktop only so mobile stays ultra-compact above the fold */}
-            <div className="hidden lg:block">
+            <div className="setup-desktop-title hidden lg:block">
               <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
                 Take a seat at the board.
               </h1>

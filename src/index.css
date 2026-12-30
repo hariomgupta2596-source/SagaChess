@@ -170,3 +170,173 @@
   color: #201e1b;
   text-shadow: 0 1px 1px rgba(255, 255, 255, 0.16);
 }
+
+/* ==========================================================================
+   Responsive Fixed-Screen Play & Mobile Landscape (Horizontal) Layout Rules
+   ========================================================================== */
+:root {
+  --header-h: 57px;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  :root {
+    --header-h: 45px;
+  }
+
+  .app-header-inner {
+    height: 44px !important;
+  }
+
+  .app-bottom-nav-inner {
+    height: 48px !important;
+  }
+
+  .app-bottom-nav-label {
+    font-size: 9.5px !important;
+  }
+
+  .app-main-with-tabs {
+    padding-bottom: 54px !important;
+  }
+}
+
+.play-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Mobile & Tablet Portrait: zero-scroll fixed screen with bottom 6-button bar */
+@media (max-width: 1023px) {
+  .play-shell {
+    height: calc(100svh - var(--header-h));
+    max-height: calc(100svh - var(--header-h));
+    overflow: hidden;
+    padding: 6px 8px calc(62px + env(safe-area-inset-bottom)) 8px;
+    gap: 6px;
+  }
+
+  .play-board-wrap {
+    width: min(calc(100vw - 16px), calc(100svh - var(--header-h) - 208px));
+    height: min(calc(100vw - 16px), calc(100svh - var(--header-h) - 208px));
+    margin-left: auto;
+    margin-right: auto;
+    flex-shrink: 0;
+  }
+
+  .play-desktop-sidebar {
+    display: none;
+  }
+
+  .play-portrait-strip {
+    display: flex;
+  }
+
+  .play-mobile-actionbar {
+    display: grid;
+  }
+
+  .play-landscape-panel {
+    display: none;
+  }
+}
+
+/* Desktop spacious side-by-side */
+@media (min-width: 1024px) and (min-height: 541px) {
+  .play-shell {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 20px 24px;
+  }
+
+  .play-board-wrap {
+    width: 100%;
+    max-width: 590px;
+  }
+
+  .play-desktop-sidebar {
+    display: flex;
+  }
+
+  .play-portrait-strip,
+  .play-mobile-actionbar,
+  .play-landscape-panel {
+    display: none !important;
+  }
+}
+
+/* Mobile Horizontal / Landscape Rotation: crisp side-by-side zero-scroll */
+@media (orientation: landscape) and (max-height: 540px) {
+  .play-shell {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: calc(100svh - var(--header-h)) !important;
+    overflow: hidden !important;
+    padding: 6px 10px 8px 10px !important;
+    gap: 10px !important;
+  }
+
+  .play-board-column {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    justify-content: center !important;
+  }
+
+  .play-portrait-card {
+    display: none !important;
+  }
+
+  .play-board-wrap {
+    width: calc(100svh - var(--header-h) - 16px) !important;
+    height: calc(100svh - var(--header-h) - 16px) !important;
+    max-width: calc(100svh - var(--header-h) - 16px) !important;
+    margin: 0 !important;
+  }
+
+  .play-desktop-sidebar,
+  .play-portrait-strip,
+  .play-mobile-actionbar {
+    display: none !important;
+  }
+
+  .play-landscape-panel {
+    display: flex !important;
+    flex: 1 1 0%;
+    min-width: 0;
+    height: calc(100svh - var(--header-h) - 16px);
+  }
+}
+
+/* New Game Setup page in mobile landscape: board left, options right, zero scroll */
+@media (orientation: landscape) and (max-height: 540px) {
+  .setup-grid {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .setup-board-col {
+    order: 1 !important;
+  }
+
+  .setup-board-inner {
+    width: calc(100svh - var(--header-h) - 64px) !important;
+    max-width: 280px !important;
+  }
+
+  .setup-options-col {
+    order: 2 !important;
+    gap: 6px !important;
+  }
+
+  .setup-desktop-title,
+  .setup-desktop-profile {
+    display: none !important;
+  }
+}

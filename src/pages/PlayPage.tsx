@@ -23,6 +23,7 @@ import {
   Undo2,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
@@ -164,7 +165,8 @@ export const PlayPage: React.FC = () => {
   const [view3D, setView3D] = useState(false);
 
   const [tab, setTab] = useState<SidebarTab>('game');
-  const [botStrength, setBotStrength] = useState<BotStrength>(activeConfig.botStrength);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const botStrength: BotStrength = activeConfig.botStrength;
   const [botThinking, setBotThinking] = useState(false);
   const [evalCp, setEvalCp] = useState(15);
   const [mateIn, setMateIn] = useState<number | null>(null);
@@ -842,36 +844,36 @@ export const PlayPage: React.FC = () => {
         </div>
       }
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-3 py-5 sm:px-6 lg:flex-row lg:items-start lg:gap-6">
-        {/* Left: Eval Bar + Board + Player Cards */}
-        <div className="flex w-full min-w-0 flex-1 flex-col items-center gap-2.5">
-          {/* Top Player Card */}
-          <div className="flex w-full max-w-[620px] items-center justify-between rounded-xl border border-black/35 bg-surface/95 px-3.5 py-2">
-            <div className="flex items-center gap-3 min-w-0">
+      <div className="play-shell">
+        {/* Left / Main: Eval Bar + Board + Portrait Player Cards */}
+        <div className="play-board-column flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-1.5 lg:gap-2.5">
+          {/* Top Player Card (shown in Portrait & Desktop; Landscape renders both in right panel) */}
+          <div className="play-portrait-card flex w-full max-w-[590px] items-center justify-between rounded-xl border border-black/35 bg-surface/95 px-2.5 py-1.5 sm:px-3.5 sm:py-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               {topPlayer.name === 'Gambit Bot' ? (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/20 font-display text-sm font-bold text-accent">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/20 font-display text-sm font-bold text-accent sm:h-9 sm:w-9">
                   G
                 </div>
               ) : (
                 <Avatar
                   name={topPlayer.name}
                   avatarUrl={topPlayer.name === profile.name ? profile.avatarUrl : null}
-                  sizeClass="h-9 w-9"
-                  textClass="text-lg"
+                  sizeClass="h-8 w-8 sm:h-9 sm:w-9"
+                  textClass="text-base sm:text-lg"
                   roundedClass="rounded-lg"
                 />
               )}
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-semibold text-ink">{topPlayer.name}</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate text-xs font-semibold text-ink sm:text-sm">{topPlayer.name}</span>
                   {topPlayer.rating !== null && (
-                    <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink-muted">
+                    <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted sm:text-[11px]">
                       {topPlayer.rating}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
-                  <span>{topPlayer.sub}</span>
+                <div className="flex items-center gap-1.5 text-[10px] text-ink-muted sm:text-[11px]">
+                  <span className="truncate">{topPlayer.sub}</span>
                   {topPlayer.captured.length > 0 && (
                     <span className="flex items-center text-ink/75">
                       {topPlayer.captured.slice(0, 8).map((p, i) => (
@@ -880,7 +882,7 @@ export const PlayPage: React.FC = () => {
                         </span>
                       ))}
                       {topPlayer.adv > 0 && (
-                        <span className="ml-1 font-mono text-[11px] font-semibold text-ink">
+                        <span className="ml-1 font-mono text-[10px] font-semibold text-ink sm:text-[11px]">
                           +{topPlayer.adv}
                         </span>
                       )}
@@ -891,7 +893,7 @@ export const PlayPage: React.FC = () => {
             </div>
             {isTimed && (
               <div
-                className={`rounded-lg px-3 py-1.5 font-mono text-base font-bold tabular-nums ${
+                className={`rounded-lg px-2.5 py-1 font-mono text-sm font-bold tabular-nums sm:px-3 sm:py-1.5 sm:text-base ${
                   topPlayer.time <= 15 && topPlayer.active
                     ? 'animate-pulse bg-red-500/25 text-red-300'
                     : topPlayer.active
@@ -905,18 +907,18 @@ export const PlayPage: React.FC = () => {
           </div>
 
           {/* Eval Bar + Board */}
-          <div className="flex w-full max-w-[620px] items-stretch gap-2.5">
+          <div className="play-board-wrap flex items-stretch gap-2">
             {settings.showEvalBar && (
               <EvalBar
                 evalCp={evalCp}
                 mateIn={mateIn}
                 flipped={flipped}
-                className="hidden sm:flex"
+                className="hidden lg:flex"
               />
             )}
-            <div className="min-w-0 flex-1">
+            <div className="h-full min-w-0 flex-1">
               {view3D ? (
-                <div className="relative aspect-square w-full overflow-hidden rounded-xl border-2 border-black/45 bg-[#23211E] shadow-2xl">
+                <div className="relative aspect-square h-full w-full overflow-hidden rounded-xl border-2 border-black/45 bg-[#23211E] shadow-2xl">
                   <Board3D
                     fen={fen}
                     mode="play"
@@ -941,38 +943,39 @@ export const PlayPage: React.FC = () => {
                   bestMoveTarget={activeReviewMove?.bestTo ?? null}
                   arrows={activeArrows}
                   onMove={(from, to, promo) => applyMove(from, to, promo)}
+                  className="h-full w-full"
                 />
               )}
             </div>
           </div>
 
-          {/* Bottom Player Card */}
-          <div className="flex w-full max-w-[620px] items-center justify-between rounded-xl border border-black/35 bg-surface/95 px-3.5 py-2">
-            <div className="flex items-center gap-3 min-w-0">
+          {/* Bottom Player Card (Portrait & Desktop) */}
+          <div className="play-portrait-card flex w-full max-w-[590px] items-center justify-between rounded-xl border border-black/35 bg-surface/95 px-2.5 py-1.5 sm:px-3.5 sm:py-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               {botPlayer.name === 'Gambit Bot' ? (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/20 font-display text-sm font-bold text-accent">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/20 font-display text-sm font-bold text-accent sm:h-9 sm:w-9">
                   G
                 </div>
               ) : (
                 <Avatar
                   name={botPlayer.name}
                   avatarUrl={botPlayer.name === profile.name ? profile.avatarUrl : null}
-                  sizeClass="h-9 w-9"
-                  textClass="text-lg"
+                  sizeClass="h-8 w-8 sm:h-9 sm:w-9"
+                  textClass="text-base sm:text-lg"
                   roundedClass="rounded-lg"
                 />
               )}
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-semibold text-ink">{botPlayer.name}</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate text-xs font-semibold text-ink sm:text-sm">{botPlayer.name}</span>
                   {botPlayer.rating !== null && (
-                    <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
+                    <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent sm:text-[11px]">
                       {botPlayer.rating}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
-                  <span>{botPlayer.sub}</span>
+                <div className="flex items-center gap-1.5 text-[10px] text-ink-muted sm:text-[11px]">
+                  <span className="truncate">{botPlayer.sub}</span>
                   {botPlayer.captured.length > 0 && (
                     <span className="flex items-center text-ink/75">
                       {botPlayer.captured.slice(0, 8).map((p, i) => (
@@ -981,7 +984,7 @@ export const PlayPage: React.FC = () => {
                         </span>
                       ))}
                       {botPlayer.adv > 0 && (
-                        <span className="ml-1 font-mono text-[11px] font-semibold text-ink">
+                        <span className="ml-1 font-mono text-[10px] font-semibold text-ink sm:text-[11px]">
                           +{botPlayer.adv}
                         </span>
                       )}
@@ -992,7 +995,7 @@ export const PlayPage: React.FC = () => {
             </div>
             {isTimed && (
               <div
-                className={`rounded-lg px-3 py-1.5 font-mono text-base font-bold tabular-nums ${
+                className={`rounded-lg px-2.5 py-1 font-mono text-sm font-bold tabular-nums sm:px-3 sm:py-1.5 sm:text-base ${
                   botPlayer.time <= 15 && botPlayer.active
                     ? 'animate-pulse bg-red-500/25 text-red-300'
                     : botPlayer.active
@@ -1005,16 +1008,247 @@ export const PlayPage: React.FC = () => {
             )}
           </div>
 
-          <p className="text-center text-[11px] text-ink-muted">
+          {/* Mobile Portrait Compact Status & Moves/Coach Drawer Trigger Strip */}
+          <div className="play-portrait-strip hidden w-full items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-surface/85 px-2.5 py-1.5 text-[11px]">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  botThinking ? 'animate-pulse bg-yellow-400' : 'bg-accent'
+                }`}
+              />
+              <span className="truncate font-semibold text-ink">
+                {reviewMode
+                  ? `Review ${reviewPly}/${reviewSourceMoves.length}`
+                  : gameOverState
+                    ? gameOverState.result === 'win'
+                      ? 'Victory!'
+                      : gameOverState.result === 'loss'
+                        ? 'Defeat'
+                        : 'Draw'
+                    : botThinking
+                      ? 'Thinking…'
+                      : currentChess.isCheck()
+                        ? 'Check!'
+                        : isBotMode
+                          ? currentChess.turn() === playerColor
+                            ? 'Your turn'
+                            : "Bot's turn"
+                          : `${currentChess.turn() === 'w' ? 'White' : 'Black'}'s turn`}
+              </span>
+              <span className="shrink-0 font-mono text-[10px] text-ink-muted">
+                {formatScore(evalCp, mateIn)}
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('game');
+                  setMobileSheetOpen(true);
+                }}
+                className="rounded-lg border border-white/10 bg-canvas/80 px-2 py-1 text-[10.5px] font-semibold text-ink hover:border-accent/40"
+              >
+                Moves {sanMoves.length > 0 ? `(${sanMoves.length})` : ''}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('coach');
+                  setMobileSheetOpen(true);
+                }}
+                className="rounded-lg border border-accent/35 bg-accent/12 px-2 py-1 text-[10.5px] font-semibold text-accent hover:bg-accent/20"
+              >
+                Coach
+              </button>
+              {gameOverState && (
+                <button
+                  type="button"
+                  onClick={() => setShowGameOverModal(true)}
+                  className="rounded-lg bg-accent px-2 py-1 text-[10.5px] font-semibold text-accent-ink"
+                >
+                  Result
+                </button>
+              )}
+            </div>
+          </div>
+
+          <p className="hidden text-center text-[11px] text-ink-muted lg:block">
             {view3D
               ? 'Drag to orbit 3D camera · Tap piece then square to move'
               : 'Click or drag to move · castling, en passant and promotion supported'}
           </p>
         </div>
 
-        {/* Right Sidebar */}
-        <aside className="flex w-full min-w-0 max-w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-black/40 bg-surface/95 shadow-xl lg:h-[690px] lg:w-[375px]">
-          {/* Tabs + Rating */}
+        {/* Mobile Landscape / Horizontal Side Panel (shown ONLY in landscape short viewports) */}
+        <div className="play-landscape-panel hidden min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-2xl border border-black/40 bg-surface/95 p-2.5 shadow-xl">
+          {/* Compact Opponent + Player row */}
+          <div className="space-y-1.5">
+            {([topPlayer, botPlayer] as const).map((pl, idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#1a1815] px-2.5 py-1.5"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  {pl.name === 'Gambit Bot' ? (
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent/20 font-display text-xs font-bold text-accent">
+                      G
+                    </div>
+                  ) : (
+                    <Avatar
+                      name={pl.name}
+                      avatarUrl={pl.name === profile.name ? profile.avatarUrl : null}
+                      sizeClass="h-6 w-6"
+                      textClass="text-xs"
+                      roundedClass="rounded-md"
+                    />
+                  )}
+                  <span className="truncate text-xs font-semibold text-ink">{pl.name}</span>
+                  {pl.rating !== null && (
+                    <span className="font-mono text-[10px] text-accent">{pl.rating}</span>
+                  )}
+                </div>
+                {isTimed ? (
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-xs font-bold tabular-nums ${
+                      pl.active ? 'bg-ink text-panel' : 'bg-black/35 text-ink-muted'
+                    }`}
+                  >
+                    {formatClock(pl.time)}
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-ink-muted">{pl.sub}</span>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Middle status + compact scrollable move list / drawer triggers */}
+          <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-xl border border-white/[0.06] bg-[#1a1815]/85 p-2">
+            <div className="flex items-center justify-between gap-1 text-[10.5px]">
+              <span className="truncate font-semibold text-ink">
+                {botThinking
+                  ? 'Thinking…'
+                  : currentChess.isCheck()
+                    ? 'Check!'
+                    : gameOverState
+                      ? gameOverState.reason
+                      : `${currentChess.turn() === 'w' ? 'White' : 'Black'} to move`}
+              </span>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('game');
+                    setMobileSheetOpen(true);
+                  }}
+                  className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted hover:text-ink"
+                >
+                  Review
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('coach');
+                    setMobileSheetOpen(true);
+                  }}
+                  className="rounded border border-accent/35 bg-accent/10 px-1.5 py-0.5 text-[10px] font-semibold text-accent"
+                >
+                  Coach
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto font-mono text-[10.5px] leading-relaxed text-ink-muted">
+              {moveRows.length === 0 ? (
+                <p className="py-2 text-center text-[10.5px]">Tap a piece to start.</p>
+              ) : (
+                <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                  {moveRows.map((row) => (
+                    <span key={row.num} className="whitespace-nowrap">
+                      <span className="text-ink-muted/60">{row.num}.</span>{' '}
+                      <span className="text-ink">{row.w}</span>
+                      {row.b ? ` ${row.b}` : ''}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 6-button action grid pinned to bottom of landscape side panel */}
+          <div className="grid grid-cols-3 gap-1">
+            <button
+              type="button"
+              onClick={handleNewGame}
+              className="flex h-8 items-center justify-center gap-1 rounded-lg bg-accent text-[10.5px] font-semibold text-accent-ink"
+            >
+              <Plus className="h-3.5 w-3.5" /> New
+            </button>
+            <button
+              type="button"
+              onClick={handleUndo}
+              disabled={sanMoves.length === 0 || reviewMode || botThinking}
+              className="flex h-8 items-center justify-center gap-1 rounded-lg border border-white/10 bg-canvas text-[10.5px] font-medium text-ink disabled:opacity-40"
+            >
+              <Undo2 className="h-3.5 w-3.5" /> Undo
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
+              className="flex h-8 items-center justify-center gap-1 rounded-lg border border-white/10 bg-canvas text-[10.5px] font-medium text-ink"
+            >
+              <FlipVertical2 className="h-3.5 w-3.5" /> Flip
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleHint()}
+              disabled={reviewMode || Boolean(gameOverState) || hintLoading}
+              className="flex h-8 items-center justify-center gap-1 rounded-lg border border-white/10 bg-canvas text-[10.5px] font-medium text-ink-muted disabled:opacity-40"
+            >
+              <Lightbulb className="h-3.5 w-3.5" /> {hintLoading ? '…' : 'Hint'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (sanMoves.length >= 2 && !gameOverState) {
+                  finalizeGame('draw', 'Draw agreed', 'draw');
+                }
+              }}
+              disabled={sanMoves.length < 2 || Boolean(gameOverState) || reviewMode}
+              className="flex h-8 items-center justify-center gap-1 rounded-lg border border-white/10 bg-canvas text-[10.5px] font-medium text-ink-muted disabled:opacity-40"
+            >
+              <Handshake className="h-3.5 w-3.5" /> Draw
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!gameOverState && sanMoves.length > 0) {
+                  finalizeGame('loss', 'Resigned', currentChess.turn() === 'w' ? 'b' : 'w');
+                }
+              }}
+              disabled={sanMoves.length === 0 || Boolean(gameOverState) || reviewMode}
+              className="flex h-8 items-center justify-center gap-1 rounded-lg border border-white/10 bg-canvas text-[10.5px] font-medium text-ink-muted hover:text-red-300 disabled:opacity-40"
+            >
+              <Flag className="h-3.5 w-3.5" /> Resign
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Sidebar (and Slide-up Sheet overlay on mobile when mobileSheetOpen=true) */}
+        {mobileSheetOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden"
+            onClick={() => setMobileSheetOpen(false)}
+          />
+        )}
+        <aside
+          className={`${
+            mobileSheetOpen
+              ? 'fixed inset-x-0 bottom-0 z-50 flex max-h-[78svh] rounded-b-none rounded-t-3xl'
+              : 'play-desktop-sidebar'
+          } w-full min-w-0 max-w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-black/40 bg-surface/98 shadow-2xl lg:relative lg:z-auto lg:h-[690px] lg:max-h-none lg:w-[375px] lg:rounded-2xl lg:bg-surface/95`}
+        >
+          {/* Tabs + Rating + Mobile Sheet Close */}
           <div className="flex items-center justify-between border-b border-black/35 px-2 pt-2">
             <div className="flex gap-1">
               {([
@@ -1041,9 +1275,21 @@ export const PlayPage: React.FC = () => {
                 );
               })}
             </div>
-            <span className="mb-1.5 mr-2 rounded bg-black/35 px-2 py-0.5 font-mono text-[11px] font-bold text-accent">
-              {profile.rating}
-            </span>
+            <div className="mb-1.5 mr-2 flex items-center gap-1.5">
+              <span className="rounded bg-black/35 px-2 py-0.5 font-mono text-[11px] font-bold text-accent">
+                {profile.rating}
+              </span>
+              {mobileSheetOpen && (
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetOpen(false)}
+                  aria-label="Close panel"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-ink hover:bg-white/20 lg:hidden"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* GAME TAB */}
@@ -1318,43 +1564,8 @@ export const PlayPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Bot Strength Switcher */}
-              {isBotMode && (
-                <div className="mt-3">
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
-                    Bot strength
-                  </p>
-                  <div className="grid grid-cols-4 gap-1 rounded-xl bg-canvas p-1">
-                    {(Object.keys(BOT_CONFIGS) as BotStrength[]).map((k) => (
-                      <button
-                        key={k}
-                        type="button"
-                        onClick={() => {
-                          setBotStrength(k);
-                          setActiveConfig({ ...activeConfig, botStrength: k });
-                        }}
-                        className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
-                          botStrength === k
-                            ? 'bg-white/12 text-accent'
-                            : 'text-ink-muted hover:text-ink'
-                        }`}
-                      >
-                        {k === 'grandmaster' ? (
-                          <>
-                            <span className="sm:hidden">GM</span>
-                            <span className="hidden sm:inline">{BOT_CONFIGS[k].name}</span>
-                          </>
-                        ) : (
-                          BOT_CONFIGS[k].name
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Action Controls */}
-              <div className="mt-3 grid grid-cols-3 gap-1.5">
+              {/* Desktop Action Controls (Bot strength switcher intentionally removed for fair matches) */}
+              <div className="mt-3 hidden grid-cols-3 gap-1.5 lg:grid">
                 <button
                   type="button"
                   onClick={handleNewGame}
@@ -1378,7 +1589,7 @@ export const PlayPage: React.FC = () => {
                   <FlipVertical2 className="h-3.5 w-3.5" /> Flip
                 </button>
               </div>
-              <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+              <div className="mt-1.5 hidden grid-cols-3 gap-1.5 lg:grid">
                 <button
                   type="button"
                   onClick={() => void handleHint()}
@@ -1600,6 +1811,74 @@ export const PlayPage: React.FC = () => {
           )}
         </aside>
       </div>
+
+      {/* Fixed Bottom Action Bar for Mobile Portrait / App (New, Undo, Flip, Hint, Draw, Resign) */}
+      <nav
+        aria-label="Game controls"
+        className="play-mobile-actionbar fixed inset-x-0 bottom-0 z-30 hidden grid-cols-6 items-center gap-0.5 border-t border-white/10 bg-[#1f1d1a]/96 px-1 pt-1.5 backdrop-blur-lg"
+        style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}
+      >
+        <button
+          type="button"
+          onClick={handleNewGame}
+          className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-accent transition active:bg-accent/15"
+        >
+          <Plus className="h-[18px] w-[18px]" />
+          <span>New</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleUndo}
+          disabled={sanMoves.length === 0 || reviewMode || botThinking}
+          className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium text-ink transition active:bg-white/10 disabled:opacity-35"
+        >
+          <Undo2 className="h-[18px] w-[18px]" />
+          <span>Undo</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
+          className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium text-ink transition active:bg-white/10"
+        >
+          <FlipVertical2 className="h-[18px] w-[18px]" />
+          <span>Flip</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleHint()}
+          disabled={reviewMode || Boolean(gameOverState) || hintLoading}
+          className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium text-ink transition active:bg-accent/15 disabled:opacity-35"
+        >
+          <Lightbulb className="h-[18px] w-[18px]" />
+          <span>{hintLoading ? '…' : 'Hint'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (sanMoves.length >= 2 && !gameOverState) {
+              finalizeGame('draw', 'Draw agreed', 'draw');
+            }
+          }}
+          disabled={sanMoves.length < 2 || Boolean(gameOverState) || reviewMode}
+          className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium text-ink transition active:bg-white/10 disabled:opacity-35"
+        >
+          <Handshake className="h-[18px] w-[18px]" />
+          <span>Draw</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (!gameOverState && sanMoves.length > 0) {
+              finalizeGame('loss', 'Resigned', currentChess.turn() === 'w' ? 'b' : 'w');
+            }
+          }}
+          disabled={sanMoves.length === 0 || Boolean(gameOverState) || reviewMode}
+          className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium text-red-300 transition active:bg-red-500/15 disabled:opacity-35"
+        >
+          <Flag className="h-[18px] w-[18px]" />
+          <span>Resign</span>
+        </button>
+      </nav>
 
       {/* Game Over Result Popup with Star Ratings, Replay, Review & Rematch */}
       {gameOverState && (
